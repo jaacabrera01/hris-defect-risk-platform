@@ -389,7 +389,7 @@ def render(df: pd.DataFrame):
                 _detail_slice,
                 use_container_width=True,
                 hide_index=True,
-                height=min(38 + len(_detail_slice) * 35, 240),
+                height=min(38 + len(_detail_slice) * 35, 290),
                 column_config={
                     "ticket_id": st.column_config.TextColumn("Ticket ID"),
                     "module": st.column_config.TextColumn("Module"),
