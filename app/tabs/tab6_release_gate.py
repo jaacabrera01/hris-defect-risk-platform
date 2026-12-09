@@ -35,13 +35,13 @@ def render(df: pd.DataFrame):
             <div class="superset-chart-header" style="margin-bottom: 2px;">
                 <div>
                     <h3 class="superset-chart-title" style="font-size: 0.88rem;">Pre-Release Quality Gate & Risk Drivers</h3>
-                    <p class="superset-chart-subtitle" style="font-size: 0.70rem;">Screens all open tickets against the <b>{threshold_pct:.1f}%</b> risk cutoff and shows which ticket details drive high risk.</p>
                 </div>
                 <span class="superset-pill pill-danger" style="font-size: 0.64rem;">Objective 4</span>
             </div>
             """,
             unsafe_allow_html=True
         )
+        st.caption(f"Screens all open tickets against the {threshold_pct:.1f}% calibrated risk cutoff; auditable feature attribution via Random Forest importances.")
 
     st.markdown("<div style='height: 2px;'></div>", unsafe_allow_html=True)
 
@@ -157,12 +157,12 @@ def render(df: pd.DataFrame):
                 <div class="superset-chart-header">
                     <div>
                         <h4 class="superset-chart-title">Top Risk Drivers</h4>
-                        <p class="superset-chart-subtitle">Ticket attributes that most strongly indicate a Critical bug</p>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
+            st.caption("Top 10 Random Forest feature importances — intake priority and bug-text keywords drive the highest risk signal.")
 
             if bundle is not None and "model" in bundle and "preprocessor" in bundle:
                 feat_names = bundle["preprocessor"].get_feature_names_out()

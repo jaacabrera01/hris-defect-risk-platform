@@ -73,12 +73,12 @@ def render(df: pd.DataFrame):
             <div class="superset-chart-header" style="margin-bottom: 2px;">
                 <div>
                     <h3 class="superset-chart-title" style="font-size: 0.88rem;">Executive Defect Summary</h3>
-                    <p class="superset-chart-subtitle" style="font-size: 0.70rem;">Quality, risk, and turnaround insights across {df['module'].nunique() if 'module' in df.columns else 14} HRIS modules and Philippine payroll/labor compliance areas.</p>
                 </div>
             </div>
             """,
             unsafe_allow_html=True
         )
+        st.caption(f"Quality, risk, and turnaround insights across {df['module'].nunique() if 'module' in df.columns else 14} HRIS modules and Philippine payroll/labor compliance areas.")
         s1, s2 = st.columns(2)
         with s1:
             st.markdown(
@@ -215,13 +215,12 @@ def render(df: pd.DataFrame):
                 <div class="superset-chart-header">
                     <div>
                         <h4 class="superset-chart-title">Intake by Issue Type</h4>
-                        <p class="superset-chart-subtitle">Telemetry distribution across Jira issue classifications</p>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
-            
+            st.caption("Telemetry distribution across Jira issue classifications")
             if "type" in df.columns:
                 type_counts = df["type"].value_counts().reset_index()
                 type_counts.columns = ["Issue Type", "Count"]
@@ -263,13 +262,12 @@ def render(df: pd.DataFrame):
                 <div class="superset-chart-header">
                     <div>
                         <h4 class="superset-chart-title">Severity Distribution & Escalation Profile</h4>
-                        <p class="superset-chart-subtitle">Catalog volume partitioned by operational impact tiers</p>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
-                    
+            st.caption("Catalog volume partitioned by operational impact tiers")
             if "severity" in df.columns:
                 sev_order = ["Critical", "Major", "Minor", "Trivial"]
                 sev_counts = df["severity"].value_counts().reindex(sev_order).dropna().reset_index()

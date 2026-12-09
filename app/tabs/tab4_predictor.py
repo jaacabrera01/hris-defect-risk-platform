@@ -27,13 +27,13 @@ def render(df: pd.DataFrame):
             <div class="superset-chart-header" style="margin-bottom: 2px;">
                 <div>
                     <h3 class="superset-chart-title" style="font-size: 0.88rem;">Pre-Release Defect Risk Predictor</h3>
-                    <p class="superset-chart-subtitle" style="font-size: 0.70rem;">Scores incoming bug reports using historical HRIS patterns; tickets at or above the <b>{threshold_pct:.1f}%</b> risk cutoff are flagged before release.</p>
                 </div>
                 <span class="superset-pill pill-danger" style="font-size: 0.64rem;">Objective 2</span>
             </div>
             """,
             unsafe_allow_html=True
         )
+        st.caption(f"Scores incoming bug reports using historical HRIS patterns; tickets at or above the {threshold_pct:.1f}% risk cutoff are flagged before release.")
 
     st.markdown("<div style='height: 2px;'></div>", unsafe_allow_html=True)
 

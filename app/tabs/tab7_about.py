@@ -21,13 +21,13 @@ def render(df: pd.DataFrame):
             <div class="superset-chart-header" style="margin-bottom: 2px;">
                 <div>
                     <h3 class="superset-chart-title" style="font-size: 0.88rem;">About This Research & Methodological Architecture</h3>
-                    <p class="superset-chart-subtitle" style="font-size: 0.70rem;">Enterprise quality engineering intelligence applying machine learning, NLP, and cost-of-quality optimization to prevent defect escapes.</p>
                 </div>
                 <span class="superset-pill pill-info" style="font-size: 0.64rem;">Mapúa University SGS</span>
             </div>
             """,
             unsafe_allow_html=True
         )
+        st.caption("Enterprise quality engineering intelligence applying machine learning, NLP, and cost-of-quality optimization to prevent defect escapes.")
 
     st.markdown("<div style='height: 2px;'></div>", unsafe_allow_html=True)
 

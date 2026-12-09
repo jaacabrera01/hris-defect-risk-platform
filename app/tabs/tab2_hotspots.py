@@ -44,13 +44,13 @@ def render(df: pd.DataFrame):
             <div class="superset-chart-header" style="margin-bottom: 2px;">
                 <div>
                     <h3 class="superset-chart-title" style="font-size: 0.88rem;">Module Hotspots & Turnaround Overview</h3>
-                    <p class="superset-chart-subtitle" style="font-size: 0.70rem;">Pinpointing which HRIS modules generate the most bugs and take the longest to fix across {df['module'].nunique() if 'module' in df.columns else 14} modules.</p>
                 </div>
                 <span class="superset-pill pill-danger" style="font-size: 0.64rem;">Objective 1</span>
             </div>
             """,
             unsafe_allow_html=True
         )
+        st.caption(f"Pinpointing which HRIS modules generate the most bugs and take the longest to fix across {df['module'].nunique() if 'module' in df.columns else 14} modules.")
         s1, s2 = st.columns(2)
         with s1:
             st.markdown(
@@ -85,13 +85,12 @@ def render(df: pd.DataFrame):
                 <div class="superset-chart-header" style="margin-bottom: 2px;">
                     <div>
                         <h4 class="superset-chart-title">Defect Density & Pareto Volume Across Modules</h4>
-                        <p class="superset-chart-subtitle" style="font-size: 0.68rem;">Cross-module catalog frequency sorted by functional bug density</p>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
-
+            st.caption("Cross-module catalog frequency sorted by functional bug density")
             if "module" in df.columns:
                 mod_counts = df["module"].value_counts().reset_index()
                 mod_counts.columns = ["Module", "Ticket Count"]
@@ -133,13 +132,12 @@ def render(df: pd.DataFrame):
                 <div class="superset-chart-header" style="margin-bottom: 2px;">
                     <div>
                         <h4 class="superset-chart-title">Feature-Level Defect Concentration</h4>
-                        <p class="superset-chart-subtitle" style="font-size: 0.68rem;">Select a module then a feature area to see its severity composition</p>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
-
+            st.caption("Select a module then a feature area to see its severity composition")
             # Cascading Module > Submodule dropdowns
             sc1, sc2 = st.columns(2)
             with sc1:
@@ -335,14 +333,13 @@ def render(df: pd.DataFrame):
                 <div class="superset-chart-header" style="margin-bottom: 2px;">
                     <div>
                         <h4 class="superset-chart-title">Defect Detail Inspection</h4>
-                        <p class="superset-chart-subtitle" style="font-size: 0.68rem;">Select a module then a submodule to drill into specific defect records</p>
                     </div>
                     <span class="superset-pill pill-neutral" style="font-size: 0.64rem;">Bug Records</span>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
-
+            st.caption("Select a module then a submodule to drill into specific defect records")
             # Cascading Module > Submodule filter
             df1, df2 = st.columns(2)
             with df1:

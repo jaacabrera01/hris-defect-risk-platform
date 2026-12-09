@@ -15,13 +15,13 @@ def render(df: pd.DataFrame):
             <div class="superset-chart-header" style="margin-bottom: 2px;">
                 <div>
                     <h3 class="superset-chart-title" style="font-size: 0.88rem;">Monthly Defect Trends & Fix Turnaround</h3>
-                    <p class="superset-chart-subtitle" style="font-size: 0.70rem;">Tracking monthly incoming tickets and how long it takes to resolve each severity level.</p>
                 </div>
                 <span class="superset-pill pill-info" style="font-size: 0.64rem;">Trends</span>
             </div>
             """,
             unsafe_allow_html=True
         )
+        st.caption("Monthly intake volume, resolution cycle-time distributions, and empirical fix-turnaround statistics across all HRIS modules.")
 
     st.markdown("<div style='height: 2px;'></div>", unsafe_allow_html=True)
 
@@ -34,12 +34,12 @@ def render(df: pd.DataFrame):
                 <div class="superset-chart-header">
                     <div>
                         <h4 class="superset-chart-title">📅 Monthly Defect Intake Volume</h4>
-                        <p class="superset-chart-subtitle">Longitudinal ticket arrival velocity across active HRIS development cycles</p>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
+            st.caption("Spline area chart of monthly bug intake volume; peaks align with statutory tax & payroll cutoff cycles.")
 
             df_trends = df.copy()
             if "created_at" in df_trends.columns:
@@ -87,12 +87,12 @@ def render(df: pd.DataFrame):
                 <div class="superset-chart-header" style="margin-bottom: 2px;">
                     <div>
                         <h4 class="superset-chart-title">Resolution Cycle Time by Severity (Days)</h4>
-                        <p class="superset-chart-subtitle" style="font-size: 0.68rem;">Empirical dispersion showing prolonged Critical ticket latency</p>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
+            st.caption(f"Empirical cycle-time boxplots by severity tier — Critical median {crit_med_val:.1f}d reflects cross-module coordination overhead.")
 
             if "resolution_days" in df.columns and "severity" in df.columns:
                 clean_res = df.dropna(subset=["resolution_days", "severity"]).copy()
@@ -146,13 +146,13 @@ def render(df: pd.DataFrame):
                 <div class="superset-chart-header" style="margin-bottom: 2px;">
                     <div>
                         <h4 class="superset-chart-title">Resolution Time Summary</h4>
-                        <p class="superset-chart-subtitle" style="font-size: 0.68rem;">Based on {len(df_bugs):,} verified bug records</p>
                     </div>
                     <span class="superset-pill pill-danger" style="font-size: 0.64rem;">Live Data</span>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
+            st.caption("Mean vs. median divergence signals right-skewed distributions; Critical bugs require cross-team coordination across Attendance, Leave, Permissions, and Payroll.")
             c_s1, c_s2, c_s3, c_s4 = st.columns(4)
             with c_s1:
                 st.markdown(f"<div style='font-size:0.75rem;'><b>Average Fix Time:</b> <code>{avg_res:.1f} d</code></div>", unsafe_allow_html=True)

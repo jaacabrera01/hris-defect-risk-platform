@@ -95,13 +95,13 @@ def render(df: pd.DataFrame):
             <div class="superset-chart-header" style="margin-bottom: 2px;">
                 <div>
                     <h3 class="superset-chart-title" style="font-size: 0.88rem;">Cost of Poor Quality & Sprint Fix Prioritizer</h3>
-                    <p class="superset-chart-subtitle" style="font-size: 0.70rem;">Compares the cost of fixing bugs early vs. after release (including Philippine statutory penalties) and selects the highest-value fixes for your sprint.</p>
                 </div>
                 <span class="superset-pill pill-warning" style="font-size: 0.64rem;">Objective 3</span>
             </div>
             """,
             unsafe_allow_html=True
         )
+        st.caption("PAF cost escalation from requirements through production escape, with Philippine statutory liability overlays and 0/1 Knapsack sprint optimization.")
 
     st.markdown("<div style='height: 2px;'></div>", unsafe_allow_html=True)
 
@@ -115,12 +115,12 @@ def render(df: pd.DataFrame):
                 <div class="superset-chart-header">
                     <div>
                         <h4 class="superset-chart-title">Philippine Statutory Liability Overlays</h4>
-                        <p class="superset-chart-subtitle">Philippine statutory penalties across regulated HRIS modules</p>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
+            st.caption("Toggle active penalty regimes to model regulatory exposure; rates applied per applicable HRIS module.")
 
             b1, b2 = st.columns(2)
             with b1:
@@ -182,12 +182,12 @@ def render(df: pd.DataFrame):
                 <div class="superset-chart-header">
                     <div>
                         <h4 class="superset-chart-title">Sprint QA Fix Prioritizer</h4>
-                        <p class="superset-chart-subtitle">Selects the open bugs that prevent the most financial loss within your available QA hours</p>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
+            st.caption("0/1 Knapsack solver — selects the highest avoided-cost tickets within the available QA remediation hours.")
 
             sprint_capacity = st.select_slider(
                 "Sprint QA Remediation Hours (Capacity W):",
