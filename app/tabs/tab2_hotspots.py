@@ -319,7 +319,7 @@ def render(df: pd.DataFrame):
                     fig_sla_bar.update_layout(
                         yaxis=dict(autorange="reversed", showgrid=False, tickfont=dict(size=8), title=""),
                         xaxis=dict(showgrid=True, gridcolor="#EDF2F7", tickfont=dict(size=8), title="Median Days"),
-                        height=160,
+                        height=210,
                         margin=dict(t=5, b=20, l=5, r=30),
                         paper_bgcolor="rgba(0,0,0,0)",
                         plot_bgcolor="rgba(0,0,0,0)"
@@ -389,7 +389,7 @@ def render(df: pd.DataFrame):
                 _detail_slice,
                 use_container_width=True,
                 hide_index=True,
-                height=min(38 + len(_detail_slice) * 35, 245),
+                height=min(38 + len(_detail_slice) * 35, 210),
                 column_config={
                     "ticket_id": st.column_config.TextColumn("Ticket ID"),
                     "module": st.column_config.TextColumn("Module"),
