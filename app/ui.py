@@ -495,7 +495,7 @@ def apply_theme():
     )
 
 
-def render_capstone_header(title: str, subtitle: str, badge: str = "MBAN 626 CAPSTONE", icon: str = "🐞"):
+def render_capstone_header(title: str, subtitle: str, badge: str = "MBAN 700 CAPSTONE", icon: str = "🐞"):
     """Renders the signature Agroxa Topbar banner with brand identity and metadata."""
     apply_theme()
     st.markdown(
@@ -677,7 +677,7 @@ def render_agroxa_sidebar(df=None, active_page=None):
                     <span style="letter-spacing: 0.5px; color: #323A46;">DEFECT <span style="color: #1B82EC;">INTEL</span></span>
                 </div>
                 <div style="font-size: 0.72rem; color: #70767B; text-transform: uppercase; letter-spacing: 0.6px; margin-top: 3px;">
-                    MBAN 626 · Mapúa University
+                    MBAN 700 · Mapúa University
                 </div>
             </div>
             """,

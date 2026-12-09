@@ -23,7 +23,7 @@ from tabs import (
 # 1. Page Configuration
 # -----------------------------------------------------------------------------
 st.set_page_config(
-    page_title="HRIS Defect Intelligence | MBAN 626",
+    page_title="HRIS Defect Intelligence | MBAN 700",
     page_icon="🐞",
     layout="wide",
     initial_sidebar_state="collapsed",

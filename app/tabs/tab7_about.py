@@ -38,7 +38,7 @@ def render(df: pd.DataFrame):
         st.markdown(
             f"""
             <div class="superset-card" style="font-size:0.75rem; line-height:1.4; color:#2D3748;">
-                <b>Mapúa University · School of Graduate Studies · Master of Business Analytics (MBAN 626)</b><br>
+                <b>Mapúa University · School of Graduate Studies · Master of Business Analytics (MBAN 700)</b><br>
                 <i>Preventing the Cost of Broken Systems: A Machine Learning Framework for Identifying High-Risk Defects Before Production Release in Enterprise HRIS Applications</i><br>
                 <span style="color:#64748B; font-size:0.70rem;">Telemetry Scope: {n_total:,} tickets ({n_bugs:,} bugs) across {n_mods} HRIS modules.</span>
             </div>

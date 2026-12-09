@@ -40,7 +40,7 @@ selected_tab = ui.render_agroxa_sidebar(df)
 ui.render_capstone_header(
     title="HRIS Defect Intelligence Dashboard",
     subtitle="Enterprise Quality Analytics, Machine Learning Triage, and Defect Cost Optimization",
-    badge="MBAN 626 CAPSTONE PROJECT",
+    badge="MBAN 700 CAPSTONE PROJECT",
     icon="🐞",
 )
 ui.render_dataset_meta_strip(df)
