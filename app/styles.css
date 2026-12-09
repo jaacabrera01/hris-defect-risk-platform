@@ -1,0 +1,605 @@
+/* ==============================================================================
+   MBAN 626 Capstone: Enterprise HRIS Defect Prevention & Risk Prediction
+   Dashboard Stylesheet (Executive Corporate Intelligence Design)
+   Viewport Optimization: Fits in page without horizontal or vertical scrolling
+   ============================================================================== */
+
+/* Viewport Fit & Base Layout - Zero Horizontal Scroll */
+html, body, .stApp, div[data-testid="stAppViewContainer"] {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1A202C;
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+}
+
+/* Hide default Streamlit top header toolbar to reclaim ~50px vertical height */
+header[data-testid="stHeader"] {
+    display: none !important;
+    height: 0 !important;
+    visibility: hidden !important;
+}
+
+/* Page container sizing - Compact padding to fit full dashboard within viewport */
+.block-container {
+    padding-top: 0.6rem !important;
+    padding-bottom: 0.25rem !important;
+    padding-left: 2.0rem !important;
+    padding-right: 2.0rem !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+}
+
+@media (max-width: 900px) {
+    .block-container {
+        padding-left: 1.0rem !important;
+        padding-right: 1.0rem !important;
+    }
+}
+
+/* Hide expander toggle chevrons, header action anchors, and unwanted SVGs */
+div[data-testid="stExpander"] summary svg,
+details summary svg,
+span[data-testid="stHeaderActionElements"],
+.e10vaf9m1,
+.ex0cdmw0 {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Headings */
+h1#enterprise-hris-defect-prevention-and-risk-platform {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 44px !important;
+    display: flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 1.20rem !important;
+    line-height: 44px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+
+h1 {
+    font-size: 1.40rem !important;
+    font-weight: 700 !important;
+    color: #1A365D !important;
+    margin-top: 0.15rem !important;
+    margin-bottom: 0.25rem !important;
+    line-height: 1.2 !important;
+}
+
+h2 {
+    font-size: 1.15rem !important;
+    font-weight: 600 !important;
+    color: #2D3748 !important;
+    margin-top: 0.25rem !important;
+    margin-bottom: 0.35rem !important;
+}
+
+h3 {
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    color: #2B6CB0 !important;
+    margin-top: 0.2rem !important;
+    margin-bottom: 0.2rem !important;
+}
+
+/* ==============================================================================
+   Tab Button Navigation - Strict 40px Height & Zero Scrollbars
+   ============================================================================== */
+
+/* Ensure the tab container row never produces a horizontal or vertical scrollbar */
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-tab_nav_"]),
+div:has(> div > div[class*="st-key-tab_nav_"]) {
+    overflow: hidden !important;
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    margin-bottom: 4px !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-tab_nav_"])::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Equal stretch ONLY on tab navigation column wrappers without scrollbars */
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-tab_nav_"]) > div[data-testid="stColumn"],
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-tab_nav_"]) > div[data-testid="column"] {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-tab_nav_"]) > div[data-testid="stColumn"] > div,
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-tab_nav_"]) > div[data-testid="column"] > div {
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+
+div[class*="st-key-tab_nav_"],
+div[data-testid="stColumn"] div[data-testid="stButton"] {
+    height: 100% !important;
+    width: 100% !important;
+    display: flex !important;
+    overflow: hidden !important;
+}
+
+/* STRICT UNIFORM 40px HEIGHT ON ALL TAB BUTTONS - NEVER SCROLLABLE */
+div[class*="st-key-tab_nav_"] button,
+div[data-testid="stColumn"] div[data-testid="stButton"] button,
+div[data-testid="column"] div[data-testid="stButton"] button,
+div[class*="st-key-tab_nav_"] button[kind="secondary"],
+div[class*="st-key-tab_nav_"] button[kind="primary"] {
+    width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 4px 6px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    border-radius: 6px !important;
+    overflow: hidden !important;
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+div[class*="st-key-tab_nav_"] button::-webkit-scrollbar,
+div[class*="st-key-tab_nav_"] *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Force identical text container, font size, and vertical centering with zero scroll */
+div[class*="st-key-tab_nav_"] button div[data-testid="stMarkdownContainer"],
+div[data-testid="stColumn"] div[data-testid="stButton"] button div[data-testid="stMarkdownContainer"],
+div[class*="st-key-tab_nav_"] button p,
+div[data-testid="stColumn"] div[data-testid="stButton"] button p {
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    line-height: 1.20 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: center !important;
+    width: 100% !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    overflow-x: hidden !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+}
+
+/* Inactive Tab Button Appearance */
+div[class*="st-key-tab_nav_"] button[kind="secondary"],
+div[data-testid="stColumn"] div[data-testid="stButton"] button[kind="secondary"],
+div[data-testid="column"] button[kind="secondary"] {
+    border: 2px solid #E2E8F0 !important;
+    background-color: #FFFFFF !important;
+    color: #4A5568 !important;
+    font-weight: 500 !important;
+    transition: all 0.25s ease-in-out !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+}
+
+/* Inactive Tab Hover State */
+div[class*="st-key-tab_nav_"] button[kind="secondary"]:hover,
+div[data-testid="stColumn"] div[data-testid="stButton"] button[kind="secondary"]:hover,
+div[data-testid="column"] button[kind="secondary"]:hover {
+    border-color: #3182CE !important;
+    background-color: #EBF8FF !important;
+    color: #1A365D !important;
+}
+
+/* Active Tab Button Appearance */
+div[class*="st-key-tab_nav_"] button[kind="primary"],
+div[data-testid="stColumn"] div[data-testid="stButton"] button[kind="primary"],
+div[data-testid="column"] button[kind="primary"] {
+    border: 2px solid #00008B !important;
+    background-color: #00008B !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    box-shadow: 0 3px 6px rgba(0, 0, 139, 0.25) !important;
+}
+
+/* Active Tab Hover State */
+div[class*="st-key-tab_nav_"] button[kind="primary"]:hover,
+div[data-testid="stColumn"] div[data-testid="stButton"] button[kind="primary"]:hover,
+div[data-testid="column"] button[kind="primary"]:hover {
+    background-color: #000070 !important;
+    border-color: #000070 !important;
+}
+
+/* ==============================================================================
+   Metric Cards - Balanced Proportions
+   ============================================================================== */
+.metric-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 14px 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border-top: 4px solid #00008B;
+    margin-bottom: 12px;
+}
+
+.metric-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #718096;
+}
+
+.metric-value {
+    font-size: 1.70rem;
+    font-weight: 700;
+    color: #1A202C;
+    margin-top: 2px;
+    line-height: 1.2;
+}
+
+.metric-subtext {
+    font-size: 0.74rem;
+    color: #4A5568;
+    margin-top: 3px;
+}
+
+/* ==============================================================================
+   Badge Status Pills
+   ============================================================================== */
+.badge-blocker {
+    background-color: #FED7D7;
+    color: #9B2C2C;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-investigate {
+    background-color: #FEEBC8;
+    color: #9C4221;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-clear {
+    background-color: #C6F6D5;
+    color: #22543D;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* ==============================================================================
+   Modern Enterprise Hierarchical Dropdown Menu Styling (Fluent / Material 3)
+   ============================================================================== */
+div[data-testid="stPopover"] > button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    height: 44px !important;
+    padding: 0 16px !important;
+    background: #FFFFFF !important;
+    border: 1.5px solid #E2E8F0 !important;
+    border-radius: 8px !important;
+    color: #0F172A !important;
+    font-size: 0.90rem !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+    transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+    margin-bottom: 8px !important;
+}
+
+div[data-testid="stPopover"] > button:hover {
+    border-color: #2563EB !important;
+    background-color: #FFFFFF !important;
+    color: #2563EB !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+}
+
+div[data-testid="stPopoverBody"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04) !important;
+    padding: 12px 14px !important;
+    min-width: 520px !important;
+    max-height: 400px !important;
+    overflow-y: auto !important;
+}
+
+div[data-testid="stPopoverBody"] div[data-testid="stRadio"] > div {
+    gap: 2px !important;
+}
+
+div[data-testid="stPopoverBody"] div[data-testid="stRadio"] label {
+    display: flex !important;
+    align-items: center !important;
+    height: 38px !important;
+    padding: 0 10px !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    transition: all 150ms ease !important;
+    margin: 0 !important;
+}
+
+div[data-testid="stPopoverBody"] div[data-testid="stRadio"] label:hover {
+    background-color: #F1F5F9 !important;
+}
+
+div[data-testid="stPopoverBody"] div[data-testid="stRadio"] label[data-checked="true"],
+div[data-testid="stPopoverBody"] div[data-testid="stRadio"] label:has(input:checked) {
+    background-color: #EFF6FF !important;
+    color: #2563EB !important;
+    font-weight: 600 !important;
+}
+
+/* ==============================================================================
+   Apache Superset Design Tokens & Theming Layer
+   ============================================================================== */
+
+/* Compact Container Padding & Gaps to eliminate vertical scrolling */
+div[data-testid="stVerticalBlockBorderWrapper"] > div {
+    padding: 10px 14px !important;
+}
+
+div[data-testid="stVerticalBlock"] {
+    gap: 0.4rem !important;
+}
+
+/* Superset Card Surface with Elevation & Accents */
+.superset-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    margin-bottom: 6px;
+    border-top: 3px solid #1FA8C9;
+}
+
+.superset-card:hover {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+}
+
+.superset-card-danger {
+    border-top-color: #E04355 !important;
+}
+
+.superset-card-warning {
+    border-top-color: #FF7F44 !important;
+}
+
+.superset-card-success {
+    border-top-color: #45B880 !important;
+}
+
+.superset-card-info {
+    border-top-color: #1FA8C9 !important;
+}
+
+.superset-card-navy {
+    border-top-color: #1A365D !important;
+}
+
+/* Superset Big Number Card Typography */
+.superset-kpi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.superset-kpi-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #64748B;
+}
+
+.superset-kpi-value {
+    font-size: 1.40rem;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 2px 0;
+}
+
+.superset-kpi-subtext {
+    font-size: 0.68rem;
+    color: #334155;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+/* Superset Badge Chips & Status Pills */
+.superset-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 0.64rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.pill-danger {
+    background-color: #FEE2E2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+}
+
+.pill-warning {
+    background-color: #FFEDD5;
+    color: #C2410C;
+    border: 1px solid #FED7AA;
+}
+
+.pill-success {
+    background-color: #DCFCE7;
+    color: #15803D;
+    border: 1px solid #BBF7D0;
+}
+
+.pill-info {
+    background-color: #E0F2FE;
+    color: #0369A1;
+    border: 1px solid #BAE6FD;
+}
+
+.pill-neutral {
+    background-color: #F1F5F9;
+    color: #475569;
+    border: 1px solid #E2E8F0;
+}
+
+/* Superset Native Filter Bar Header & Active Scope Banner */
+.superset-filter-header {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #1FA8C9;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #E2E8F0;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.superset-scope-banner {
+    background: linear-gradient(90deg, #F0F9FF 0%, #F8FAFC 100%);
+    border-left: 3px solid #1FA8C9;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.76rem;
+    color: #334155;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Superset Executive Summary Banner Container */
+div[data-testid="stVerticalBlockBorderWrapper"]:has(.superset-summary-banner-anchor) {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    margin-bottom: 2px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+}
+
+.superset-chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+}
+
+.superset-chart-title {
+    font-size: 0.80rem !important;
+    font-weight: 600 !important;
+    color: #1E293B !important;
+    margin: 0 !important;
+    line-height: 1.35 !important;
+    min-height: 24px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+h3.superset-chart-title {
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    color: #1E293B !important;
+    margin: 0 !important;
+    line-height: 1.35 !important;
+}
+
+h4.superset-chart-title {
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    color: #1E293B !important;
+    margin: 0 !important;
+    line-height: 1.35 !important;
+    min-height: 24px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.superset-chart-subtitle {
+    font-size: 0.70rem !important;
+    color: #64748B !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+}
+
+/* Equal Height & Equal Width Flex Containers across Dashboard Columns */
+div[data-testid="stHorizontalBlock"] {
+    display: flex !important;
+    align-items: stretch !important;
+    width: 100% !important;
+}
+
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 0px !important;
+    min-width: 0 !important;
+}
+
+div[data-testid="stColumn"] > div,
+div[data-testid="stColumn"] > div > div[data-testid="stVerticalBlockBorderWrapper"],
+div[data-testid="stColumn"] div[data-testid="stVerticalBlockBorderWrapper"] {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+}
+
+div[data-testid="stColumn"] > div > div[data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {
+    height: auto !important;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    justify-content: space-between !important;
+}
+
+
+
