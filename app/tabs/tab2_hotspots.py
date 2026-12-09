@@ -231,7 +231,7 @@ def render(df: pd.DataFrame):
                 fig_sub.update_layout(
                     yaxis=dict(autorange="reversed", showgrid=False, tickfont=dict(size=8), title=""),
                     xaxis=dict(showgrid=True, gridcolor="#EDF2F7", tickfont=dict(size=8), title="Count"),
-                    height=260,
+                    height=287,
                     margin=dict(t=5, b=5, l=5, r=5),
                     coloraxis_showscale=False,
                     paper_bgcolor="rgba(0,0,0,0)",
