@@ -251,10 +251,8 @@ def render(df: pd.DataFrame):
                 unsafe_allow_html=True
             )
             st.markdown(
-                "- **Weight (w):** QA inspection hours per severity tier (Critical = 4 hrs, Major = 2 hrs, Minor/Trivial = 1 hr).\n"
-                "- **Value (v):** Avoided downstream liability = Base Fix Hours × ₱500/hr × Domain Multiplier × (100x − 10x) Boehm escape ratio × (1 + Statutory Rate).\n"
-                "- **Capacity (W):** Total sprint QA hours available; solver picks the highest-value subset that fits within W.\n"
-                "- **Optimality:** Exact 0/1 Knapsack DP guarantees the globally optimal selection — no greedy approximation."
+                "- **w (weight):** QA inspection hours · **v (value):** Avoided downstream liability\n"
+                "- **W (capacity):** Sprint hours budget · **Solver:** Exact 0/1 DP — global optimum guaranteed"
             )
 
     st.markdown("<div style='height: 2px;'></div>", unsafe_allow_html=True)
