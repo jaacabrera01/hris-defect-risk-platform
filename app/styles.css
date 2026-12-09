@@ -600,5 +600,15 @@ div[data-testid="stColumn"] > div > div[data-testid="stVerticalBlockBorderWrappe
     flex: 1 1 auto !important;
 }
 
+/* Stretch the intermediate emotion-cache div that Streamlit injects
+   inside stVerticalBlockBorderWrapper — this is the missing link that
+   was breaking the equal-height flex chain for side-by-side bordered containers */
+div[data-testid="stColumn"] div[data-testid="stVerticalBlockBorderWrapper"] > div:not([data-testid]) {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+}
+
 
 
