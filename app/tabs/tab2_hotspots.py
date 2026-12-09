@@ -244,11 +244,10 @@ def render(df: pd.DataFrame):
     st.markdown("<div style='height: 2px;'></div>", unsafe_allow_html=True)
 
     # 3. Row 2: SLA Paradox Table (Left) + Defect Detail Inspection Table (Right)
-    # Single shared border so both sides always match height
-    with st.container(border=True):
-        col_sla, col_divider, col_detail = st.columns([20, 1, 20])
+    col_sla, col_detail = st.columns([1, 1])
 
-        with col_sla:
+    with col_sla:
+        with st.container(border=True):
             st.markdown(
                 """
                 <div class="superset-chart-header" style="margin-bottom: 4px;">
@@ -327,13 +326,8 @@ def render(df: pd.DataFrame):
                     )
                     st.plotly_chart(fig_sla_bar, use_container_width=True, config={"displayModeBar": False})
 
-        with col_divider:
-            st.markdown(
-                "<div style='border-left: 1px solid #E2E8F0; min-height: 300px; margin: 0 auto;'></div>",
-                unsafe_allow_html=True
-            )
-
-        with col_detail:
+    with col_detail:
+        with st.container(border=True):
             st.markdown(
                 """
                 <div class="superset-chart-header" style="margin-bottom: 2px;">
