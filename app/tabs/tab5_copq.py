@@ -241,6 +241,22 @@ def render(df: pd.DataFrame):
                     unsafe_allow_html=True
                 )
 
+            st.markdown(
+                f"""
+                <div class="superset-scope-banner" style="margin-top: 8px;">
+                    <span>Sprint allocation selects <b>{len(selected_df)} of {len(backlog_df)}</b> open tickets · Avoided liability: <b>{_fmt_php(opt_value)}</b></span>
+                    <span class="superset-pill pill-success">Knapsack Optimal</span>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+            st.markdown(
+                "- **Weight (w):** QA inspection hours per severity tier (Critical = 4 hrs, Major = 2 hrs, Minor/Trivial = 1 hr).\n"
+                "- **Value (v):** Avoided downstream liability = Base Fix Hours × ₱500/hr × Domain Multiplier × (100x − 10x) Boehm escape ratio × (1 + Statutory Rate).\n"
+                "- **Capacity (W):** Total sprint QA hours available; solver picks the highest-value subset that fits within W.\n"
+                "- **Optimality:** Exact 0/1 Knapsack DP guarantees the globally optimal selection — no greedy approximation."
+            )
+
     st.markdown("<div style='height: 2px;'></div>", unsafe_allow_html=True)
 
     # PAF Cost Escalation Architecture (4 Live Superset Big Number Cards)
