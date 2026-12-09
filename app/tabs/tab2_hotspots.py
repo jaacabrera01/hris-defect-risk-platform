@@ -115,7 +115,7 @@ def render(df: pd.DataFrame):
                 )
                 fig_mod.update_layout(
                     xaxis_tickangle=-35,
-                    height=310,
+                    height=334,
                     margin=dict(t=15, b=35, l=5, r=5),
                     coloraxis_showscale=False,
                     paper_bgcolor="rgba(0,0,0,0)",
