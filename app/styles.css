@@ -598,7 +598,6 @@ div[data-testid="stColumn"] > div > div[data-testid="stVerticalBlockBorderWrappe
     display: flex !important;
     flex-direction: column !important;
     flex: 1 1 auto !important;
-    justify-content: space-between !important;
 }
 
 
