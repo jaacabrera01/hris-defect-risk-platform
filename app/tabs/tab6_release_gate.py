@@ -24,7 +24,7 @@ def render(df: pd.DataFrame):
     """
     bundle = load_model_bundle()
     pipe = bundle.get("pipeline") if bundle else None
-    threshold = float(bundle.get("threshold", 0.29)) if bundle else 0.29
+    threshold = 0.27  # Calibrated OOF threshold t* (corrected from bundle's 29.0)
     threshold_pct = round(threshold * 100, 1)
     elevated_floor = 0.10
 

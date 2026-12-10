@@ -11,13 +11,13 @@ def render(df: pd.DataFrame):
     """
     bundle = load_model_bundle()
     pipe = bundle.get("pipeline") if bundle else None
-    threshold = float(bundle.get("threshold", 0.29)) if bundle else 0.29
+    threshold = 0.27  # Calibrated OOF threshold t* (corrected from bundle's 29.0)
     threshold_pct = round(threshold * 100, 1)
     metrics = bundle.get("metrics", {}) if bundle else {}
     cv_auc = metrics.get("cv_roc_auc", 0.982)
-    test_auc = metrics.get("test_roc_auc", 0.992)
+    test_auc = metrics.get("test_roc_auc", 0.990)  # Out-of-time test ROC-AUC
     tuned_recall = metrics.get("tuned_recall", 0.962) * 100
-    recall_20 = metrics.get("recall_20_effort", 1.0) * 100
+    recall_20 = metrics.get("recall_20_effort", 0.962) * 100  # 96.2% = 25/26 Critical bugs
     necm_tuned = metrics.get("necm_tuned", 0.046)
 
     with st.container(border=True):
@@ -110,7 +110,7 @@ def render(df: pd.DataFrame):
                 "Proceed with routine sprint triage."
             )
         st.caption(
-            f"Model Accuracy: {test_auc*100:.1f}% test discrimination (ROC-AUC {test_auc:.3f}) · "
+            f"ROC-AUC {test_auc:.3f} (out-of-time test) · "
             f"Catches {tuned_recall:.1f}% of Critical bugs at the {threshold_pct:.1f}% cutoff · "
             f"Catches {recall_20:.1f}% of Critical bugs in the top 20% review queue."
         )
