@@ -130,3 +130,52 @@ def render(df: pd.DataFrame):
             f"<div style='font-size:0.70rem; color:#64748B; margin-top:4px;'>Total: <b>14 modules</b> · <b>{total_submodules} sub-modules</b> · Full HRIS lifecycle coverage from workforce onboarding to statutory compliance.</div>",
             unsafe_allow_html=True
         )
+
+    st.markdown("<div style='height: 2px;'></div>", unsafe_allow_html=True)
+
+    # Threats to Validity
+    with st.container(border=True):
+        st.markdown(
+            """
+            <div class="superset-chart-header" style="margin-bottom: 2px;">
+                <div>
+                    <h4 class="superset-chart-title" style="font-size: 0.88rem;">Threats to Validity</h4>
+                </div>
+                <span class="superset-pill pill-warning" style="font-size: 0.64rem;">Research Limitations</span>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+        st.caption("Acknowledged limitations and boundary conditions of the research design.")
+
+        v1, v2 = st.columns(2)
+
+        with v1:
+            st.markdown(
+                """
+                <div class="superset-card" style="font-size:0.73rem; line-height:1.5; color:#4A5568;">
+                    <b style="color:#1E293B;">Internal Validity</b><br>
+                    The target label <i>is_high_risk</i> is derived from the Critical severity classification assigned during organizational triage. Results are therefore dependent on the consistency and accuracy of historical triage practices within the source organization.
+                </div>
+                <div class="superset-card" style="font-size:0.73rem; line-height:1.5; color:#4A5568;">
+                    <b style="color:#1E293B;">Construct Validity</b><br>
+                    High-risk defects are operationalized as Critical-severity defects. Alternative operationalizations — such as defects causing production downtime, financial penalties, or regulatory non-compliance — may yield different classification boundaries and model behavior.
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+        with v2:
+            st.markdown(
+                """
+                <div class="superset-card" style="font-size:0.73rem; line-height:1.5; color:#4A5568;">
+                    <b style="color:#1E293B;">External Validity</b><br>
+                    The dataset originates from a single enterprise HRIS application. Generalizability to other software domains — such as e-commerce, banking, or healthcare systems — has not been validated. Cross-project and cross-organization replication is recommended before broader deployment.
+                </div>
+                <div class="superset-card" style="font-size:0.73rem; line-height:1.5; color:#4A5568;">
+                    <b style="color:#1E293B;">Future Work</b><br>
+                    (1) Multi-level risk prediction beyond binary classification. (2) Cross-project and cross-organization validation studies. (3) Integration of real-time defect telemetry streams. (4) Incorporation of multi-organization datasets to improve generalizability.
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
