@@ -178,7 +178,7 @@ def render(df: pd.DataFrame):
                     <span class="superset-pill pill-warning" style="font-size: 0.64rem;">Open</span>
                 </div>
                 <div class="superset-kpi-value" style="color: #FF7F44; font-size: 1.40rem; line-height: 1.1;">{open_count:,}</div>
-                <div class="superset-kpi-subtext" style="font-size: 0.68rem;">Incl. Wontfix & non-bug items</div>
+                <div class="superset-kpi-subtext" style="font-size: 0.68rem;">60 active defects; includes WontFix decisions and non-defect records</div>
                 """,
                 unsafe_allow_html=True
             )
