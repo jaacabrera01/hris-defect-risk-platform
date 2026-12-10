@@ -62,7 +62,7 @@ def render(df: pd.DataFrame):
     maj_med = bug_df[bug_df["severity"] == "Major"]["resolution_days"].dropna().median() if "resolution_days" in bug_df.columns else 4.6
 
     bundle = load_model_bundle()
-    thresh_pct = 27.0  # Calibrated OOF threshold t* (corrected from bundle's 29.0)
+    thresh_pct = 29.0  # t* = 29.0% as documented in manuscript (OOF F2 calibration)
     b_metrics = bundle.get("metrics", {}) if bundle else {}
     tuned_recall = b_metrics.get("tuned_recall", 0.962) * 100
     recall_20 = b_metrics.get("recall_20_effort", 0.962) * 100  # 96.2% = 25/26 Critical bugs
