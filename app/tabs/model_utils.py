@@ -10,4 +10,7 @@ def load_model_bundle():
     """Loads the trained Balanced Random Forest bundle from models/risk_model.pkl."""
     if not MODEL_PATH.exists():
         return None
-    return joblib.load(MODEL_PATH)
+    try:
+        return joblib.load(MODEL_PATH)
+    except Exception:
+        return None
