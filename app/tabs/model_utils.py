@@ -12,5 +12,6 @@ def load_model_bundle():
         return None
     try:
         return joblib.load(MODEL_PATH)
-    except Exception:
+    except Exception as e:
+        st.warning(f"Model load error: {e}")
         return None
