@@ -41,7 +41,7 @@ def render(df: pd.DataFrame):
             """,
             unsafe_allow_html=True
         )
-        st.caption(f"Screens all open tickets against the {threshold_pct:.1f}% calibrated risk cutoff; auditable feature attribution via Random Forest importances.")
+        st.caption(f"Screens all open tickets against the {threshold_pct:.1f}% calibrated risk cutoff; auditable risk-driver explanations powered by TreeSHAP.")
 
     st.markdown("<div style='height: 2px;'></div>", unsafe_allow_html=True)
 
@@ -164,7 +164,7 @@ def render(df: pd.DataFrame):
                 """,
                 unsafe_allow_html=True
             )
-            st.caption("Top 10 Random Forest feature importances — intake priority and bug-text keywords drive the highest risk signal.")
+            st.caption("Top 10 TreeSHAP feature attributions — intake priority and bug-text keywords drive the highest risk signal.")
 
             if bundle is not None and "model" in bundle and "preprocessor" in bundle:
                 feat_names = bundle["preprocessor"].get_feature_names_out()
