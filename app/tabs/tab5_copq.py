@@ -202,7 +202,7 @@ def render(df: pd.DataFrame):
             combined_mask = open_mask & bug_mask
             backlog_df = df[combined_mask].copy() if combined_mask.any() else df[bug_mask].copy()
 
-            backlog_df["weight"] = backlog_df["severity"].map(INSPECT_HRS).fillna(1).astype(int)
+            backlog_df["weight"] = backlog_df["severity"].map(BASE_FIX_HRS).fillna(1).astype(int)
             backlog_df["domain_mult"] = backlog_df["domain_multiplier"] if "domain_multiplier" in backlog_df.columns else backlog_df["module"].map(DOMAIN_MULT).fillna(DEFAULT_MULT)
             backlog_df["stat_rate"] = backlog_df["module"].apply(get_ticket_statutory)
             backlog_df["base_hrs"] = backlog_df["severity"].map(BASE_FIX_HRS).fillna(1)
