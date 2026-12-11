@@ -202,7 +202,7 @@ def render(df: pd.DataFrame):
             elif prob >= 0.10:
                 st.warning(
                     f"**ELEVATED RISK ({prob*100:.1f}%) — [INVESTIGATE / VERIFY]** | "
-                    f"Below cutoff t* = {threshold_pct:.1f}%. Route to targeted triage; re-evaluate if severity escalates."
+                    f"Below cutoff t* = {threshold_pct:.1f}%. Route for targeted QA review and verification prior to release."
                 )
             else:
                 st.success(
@@ -212,6 +212,6 @@ def render(df: pd.DataFrame):
             st.caption(
                 f"ROC-AUC {test_auc:.4f} (stratified held-out test) · "
                 f"Catches {tuned_recall:.1f}% of Critical bugs at t* = {threshold_pct:.1f}% · "
-                f"Catches {recall_20:.1f}% of Critical bugs in the top 20% review queue. "
+                f"Captures {recall_20:.1f}% of Critical bugs within the top 20% of QA review effort. "
                 f"t* = {threshold_pct:.1f}% is the evaluated decision cutoff; the 10% lower bound is a rule-based triage band."
             )
