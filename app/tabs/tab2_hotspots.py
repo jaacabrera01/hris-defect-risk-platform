@@ -33,8 +33,16 @@ def render(df: pd.DataFrame):
     top3_counts = bug_only_df["module"].value_counts().head(3) if "module" in bug_only_df.columns else pd.Series(dtype=int)
     top3_share = (top3_counts.sum() / max(len(bug_only_df), 1)) * 100
     top3_names = ", ".join(f"<b>{m}</b>" for m in top3_counts.index.tolist()) if len(top3_counts) > 0 else "<b>Attendance</b>, <b>Settings & RBAC Management</b>, <b>Leave Management</b>"
-    crit_med = bug_only_df[bug_only_df["severity"] == "Critical"]["resolution_days"].dropna().median() if "resolution_days" in bug_only_df.columns else 8.7
-    maj_med = bug_only_df[bug_only_df["severity"] == "Major"]["resolution_days"].dropna().median() if "resolution_days" in bug_only_df.columns else 4.6
+    if "is_resolved" in df.columns and "type" in df.columns:
+        resolved_bug_df = df[(df["type"].str.lower() == "bug") & (df["is_resolved"] == 1)].copy()
+    elif "is_resolved" in bug_only_df.columns:
+        resolved_bug_df = bug_only_df[bug_only_df["is_resolved"] == 1].copy()
+    else:
+        resolved_bug_df = bug_only_df
+    crit_series = resolved_bug_df[resolved_bug_df["severity"] == "Critical"]["resolution_days"].dropna() if "resolution_days" in resolved_bug_df.columns else pd.Series(dtype=float)
+    maj_series = resolved_bug_df[resolved_bug_df["severity"] == "Major"]["resolution_days"].dropna() if "resolution_days" in resolved_bug_df.columns else pd.Series(dtype=float)
+    crit_med = crit_series.median() if len(crit_series) > 0 else 8.9
+    maj_med = maj_series.median() if len(maj_series) > 0 else 4.7
 
     # 1. Superset Executive Summary Card Banner
     with st.container(border=True):
@@ -50,14 +58,14 @@ def render(df: pd.DataFrame):
             """,
             unsafe_allow_html=True
         )
-        st.caption(f"Pinpointing which HRIS modules generate the most bugs and take the longest to fix across {df['module'].nunique() if 'module' in df.columns else 14} modules.")
+        st.caption(f"Pinpointing which HRIS modules generate the most bugs and take the longest to resolve across {df['module'].nunique() if 'module' in df.columns else 14} modules.")
         s1, s2 = st.columns(2)
         with s1:
             st.markdown(
                 f"""
                 <div style="font-size: 0.74rem; line-height: 1.35; color: #334155;">
-                • <b>Top 3 Bug Hotspots:</b> {top3_names} account for <b>{top3_share:.1f}%</b> of all reported bugs.<br>
-                • <b>High-Risk Features:</b> Timekeeping, user permissions, and leave/payroll rules drive the most recurring issues.
+                • <b>Top 3 Bug Hotspots:</b> {top3_names} account for <b>{top3_share:.1f}%</b> of all verified bugs.<br>
+                • <b>High-Risk Areas:</b> Attendance, access-control (RBAC), leave management, and payroll-related workflows account for a large share of recurring defects.
                 </div>
                 """,
                 unsafe_allow_html=True
@@ -66,8 +74,8 @@ def render(df: pd.DataFrame):
             st.markdown(
                 f"""
                 <div style="font-size: 0.74rem; line-height: 1.35; color: #334155;">
-                • <b>Critical Turnaround Gap:</b> <code>Critical</code> bugs take a median of <b>{crit_med:.1f} days</b> to fix vs. <b>{maj_med:.1f} days</b> for <code>Major</code> bugs.<br>
-                • <b>Why It Takes Longer:</b> Payroll calculations depend on attendance and leave approvals, requiring multi-team testing.
+                • <b>Critical Turnaround Gap:</b> <code>Critical</code> bugs take a median of <b>{crit_med:.1f} days</b> to resolve versus <b>{maj_med:.1f} days</b> for <code>Major</code> bugs.<br>
+                • <b>Why It Takes Longer:</b> High-severity defects often span multiple modules and require broader regression testing and cross-team coordination before release.
                 </div>
                 """,
                 unsafe_allow_html=True
@@ -90,21 +98,22 @@ def render(df: pd.DataFrame):
                 """,
                 unsafe_allow_html=True
             )
-            st.caption("Cross-module catalog frequency sorted by functional bug density")
-            if "module" in df.columns:
-                mod_counts = df["module"].value_counts().reset_index()
-                mod_counts.columns = ["Module", "Ticket Count"]
+            st.caption(f"Verified software bug volume across HRIS modules (n = {len(bug_only_df):,})")
+            if "module" in bug_only_df.columns:
+                mod_counts = bug_only_df["module"].value_counts().reset_index()
+                mod_counts.columns = ["Module", "Bug Count"]
 
                 fig_mod = px.bar(
                     mod_counts,
                     x="Module",
-                    y="Ticket Count",
-                    text="Ticket Count",
-                    color="Ticket Count",
+                    y="Bug Count",
+                    text="Bug Count",
+                    color="Bug Count",
                     color_continuous_scale=["#BAE6FD", "#1FA8C9", "#1A365D"]
                 )
                 fig_mod.update_traces(
                     textposition="outside",
+                    cliponaxis=False,
                     marker_line_color="#E2E8F0",
                     marker_line_width=1
                 )
@@ -113,15 +122,16 @@ def render(df: pd.DataFrame):
                     xref="paper", yref="paper", x=0.99, y=0.95, xanchor="right",
                     showarrow=False, font=dict(size=10, color="#64748B")
                 )
+                max_bug_count = mod_counts["Bug Count"].max() if len(mod_counts) > 0 else 305
                 fig_mod.update_layout(
                     xaxis_tickangle=-35,
                     height=334,
-                    margin=dict(t=15, b=35, l=5, r=5),
+                    margin=dict(t=24, b=35, l=5, r=5),
                     coloraxis_showscale=False,
                     paper_bgcolor="rgba(0,0,0,0)",
                     plot_bgcolor="rgba(0,0,0,0)",
                     xaxis=dict(title="", showgrid=False, tickfont=dict(size=8)),
-                    yaxis=dict(title="", showgrid=True, gridcolor="#EDF2F7", tickfont=dict(size=8))
+                    yaxis=dict(title="", showgrid=True, gridcolor="#EDF2F7", tickfont=dict(size=8), range=[0, max_bug_count * 1.15])
                 )
                 st.plotly_chart(fig_mod, use_container_width=True, config={"displayModeBar": False})
 
@@ -137,7 +147,7 @@ def render(df: pd.DataFrame):
                 """,
                 unsafe_allow_html=True
             )
-            st.caption("Select a module then a feature area to see its severity composition")
+            st.caption(f"Feature-level defect concentration across verified software bugs (n = {len(bug_only_df):,})")
             # Cascading Module > Submodule dropdowns
             sc1, sc2 = st.columns(2)
             with sc1:
@@ -249,18 +259,21 @@ def render(df: pd.DataFrame):
     with col_sla:
         with st.container(border=True):
             st.markdown(
-                """
+                f"""
                 <div class="superset-chart-header" style="margin-bottom: 4px;">
                     <div>
-                        <h4 class="superset-chart-title">Resolution Time by Severity</h4>
+                        <h4 class="superset-chart-title">Resolution Time by Severity (Resolved Bugs, n = {len(resolved_bug_df):,})</h4>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
-            st.caption(f"Critical bugs take {crit_med:.1f}d median vs {maj_med:.1f}d for Major — fixes span linked modules.")
+            st.caption(f"Critical bugs take a median of {crit_med:.1f} days to resolve versus {maj_med:.1f} days for Major bugs, consistent with greater technical complexity and cross-module dependencies.")
 
-            bug_data = df[df["type"] == "Bug"] if "type" in df.columns else df
+            if "type" in df.columns and "is_resolved" in df.columns:
+                bug_data = df[(df["type"].str.lower() == "bug") & (df["is_resolved"] == 1)].copy()
+            else:
+                bug_data = bug_only_df.copy()
             if "severity" in bug_data.columns and "resolution_days" in bug_data.columns:
                 valid_res = bug_data.dropna(subset=["resolution_days", "severity"]).copy()
                 valid_res = valid_res[valid_res["resolution_days"] >= 0]
@@ -281,7 +294,7 @@ def render(df: pd.DataFrame):
                         height=min(38 + len(sla_summary) * 35, 165),
                         column_config={
                             "Severity": st.column_config.TextColumn("Severity Tier"),
-                            "Bugs": st.column_config.NumberColumn("Verified Bugs", format="%d"),
+                            "Bugs": st.column_config.NumberColumn("Resolved Bugs", format="%d"),
                             "Mean Days": st.column_config.NumberColumn("Mean (d)", format="%.1f d"),
                             "Median Days": st.column_config.ProgressColumn(
                                 "Median Cycle (d)",
@@ -293,38 +306,6 @@ def render(df: pd.DataFrame):
                         }
                     )
 
-                    # Companion bar chart — median resolution days by severity
-                    sev_color_sla = {
-                        "Critical": "#E04355",
-                        "Major":    "#FF7F44",
-                        "Minor":    "#3182CE",
-                        "Trivial":  "#45B880",
-                    }
-                    fig_sla_bar = px.bar(
-                        sla_summary,
-                        x="Median Days",
-                        y="Severity",
-                        orientation="h",
-                        color="Severity",
-                        color_discrete_map=sev_color_sla,
-                        text="Median Days"
-                    )
-                    fig_sla_bar.update_traces(
-                        textposition="outside",
-                        texttemplate="%{x:.1f}d",
-                        marker_line_color="#E2E8F0",
-                        marker_line_width=1,
-                        showlegend=False
-                    )
-                    fig_sla_bar.update_layout(
-                        yaxis=dict(autorange="reversed", showgrid=False, tickfont=dict(size=8), title=""),
-                        xaxis=dict(showgrid=True, gridcolor="#EDF2F7", tickfont=dict(size=8), title="Median Days"),
-                        height=175,
-                        margin=dict(t=5, b=20, l=5, r=30),
-                        paper_bgcolor="rgba(0,0,0,0)",
-                        plot_bgcolor="rgba(0,0,0,0)"
-                    )
-                    st.plotly_chart(fig_sla_bar, use_container_width=True, config={"displayModeBar": False})
 
     with col_detail:
         with st.container(border=True):
@@ -379,7 +360,7 @@ def render(df: pd.DataFrame):
                 detail_df = detail_df[detail_df["submodule"] == drill_sub]
 
             st.markdown(
-                f"<div style='font-size:0.68rem; color:#64748B; margin-bottom:4px;'>Showing <b>{len(detail_df):,}</b> of <b>{len(bug_only_df):,}</b> bug records</div>",
+                f"<div style='font-size:0.68rem; color:#64748B; margin-bottom:4px;'>Showing <b>{len(detail_df):,}</b> of <b>{len(bug_only_df):,}</b> verified bug records</div>",
                 unsafe_allow_html=True
             )
 

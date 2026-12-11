@@ -9,7 +9,7 @@ def render(df: pd.DataFrame):
     Dynamically reflects dataset counts and calibrated threshold from models/risk_model.pkl.
     """
     bundle = load_model_bundle()
-    threshold_pct = 27.0  # Calibrated OOF threshold t* (corrected from bundle's 29.0)
+    threshold_pct = 29.0  # t* = 29.0% as documented in manuscript (OOF F2 calibration)
     n_total = len(df)
     n_bugs = int((df["type"] == "Bug").sum()) if "type" in df.columns else n_total
     n_mods = int(df["module"].nunique()) if "module" in df.columns else 14
@@ -101,7 +101,7 @@ def render(df: pd.DataFrame):
             ("6",  "Performance",                  3,  "Individual/team appraisals, KPI scoring, review cycle configuration"),
             ("7",  "Expenses",                     5,  "Expense claims, submission, reimbursements, approval queue & history"),
             ("8",  "Users",                        3,  "User account administration, provisioning, credential management"),
-            ("9",  "Settings & RBAC Management",   7,  "RBAC roles, permissions, assignments, audit trail, backup & export"),
+            ("9",  "Settings & RBAC Management",   8,  "RBAC roles, permissions, assignments, audit trail, backup & export"),
             ("10", "Compliance",                   5,  "Policies, DSAR intake/queue, ISMS document library (RA 10173)"),
             ("11", "Audit Logs",                   1,  "Centralized telemetry: user actions, IP addresses, timestamps, model mutations"),
             ("12", "Documentation & Support",      2,  "User guides, operational SOPs, FAQ knowledge base"),

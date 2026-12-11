@@ -10,30 +10,30 @@ HOURLY_RATE = 500  # PHP per hour
 
 DOMAIN_MULT = {
     "Payroll": 3.5,
+    "Settings & RBAC Management": 3.0,
     "Compliance": 3.0,
-    "Attendance": 2.5,
-    "Employees": 2.0,
-    "Leave Management": 1.5,
-    "Users": 1.5,
-    "Audit Logs": 1.0,
-    "Authentication & Gateway": 1.0,
+    "Authentication & Gateway": 3.0,
+    "Employees": 2.5,
+    "Attendance": 2.0,
+    "Leave Management": 2.0,
+    "Audit Logs": 2.0,
+    "Users": 2.0,
+    "Expenses": 1.5,
+    "Performance": 1.5,
+    "Profile & Account Settings": 1.5,
     "Dashboard": 1.0,
     "Documentation & Support": 1.0,
-    "Expenses": 1.0,
-    "Performance": 1.0,
-    "Profile & Account Settings": 1.0,
-    "Settings & RBAC Management": 1.0,
 }
 DEFAULT_MULT = 1.0
 
 STATUTORY_PENALTIES = {
     "bir": {"name": "BIR 25% Surcharge", "rate": 0.25, "modules": ["Payroll"]},
     # RA 10173 covers all modules that store or process personal data:
-    # Compliance (DPO queue, DSAR), Employees (PII: workforce directory, contacts),
-    # Users (authentication credentials), Profile & Account Settings (personal preferences)
-    "dpa": {"name": "RA 10173 DPA 15%", "rate": 0.15, "modules": ["Compliance", "Employees", "Users", "Profile & Account Settings"]},
-    "sss": {"name": "SSS/PhilHealth/DOLE 10%", "rate": 0.10, "modules": ["Attendance"]},
-    "dole": {"name": "DOLE Leave Standards 5%", "rate": 0.05, "modules": ["Leave Management"]},
+    # Settings & RBAC (access control), Employees (PII), Users (credentials),
+    # Compliance (DSAR/DPO), Authentication & Gateway (SSO/session), Profile & Account Settings, Audit Logs
+    "dpa": {"name": "RA 10173 DPA 15%", "rate": 0.15, "modules": ["Settings & RBAC Management", "Employees", "Users", "Compliance", "Authentication & Gateway", "Profile & Account Settings", "Audit Logs"]},
+    "sss": {"name": "SSS/PhilHealth 10%", "rate": 0.10, "modules": ["Payroll"]},
+    "dole": {"name": "DOLE 5%", "rate": 0.05, "modules": ["Payroll", "Attendance", "Leave Management"]},
 }
 
 INSPECT_HRS = {
@@ -125,10 +125,10 @@ def render(df: pd.DataFrame):
             b1, b2 = st.columns(2)
             with b1:
                 bir_active = st.checkbox("BIR 25% Surcharge (Payroll)", value=True, help="Section 248 Tax Code")
-                dpa_active = st.checkbox("RA 10173 DPA 15% (Compliance)", value=True, help="Data Privacy Act compliance")
+                dpa_active = st.checkbox("RA 10173 DPA 15% (Data Modules)", value=True, help="Data Privacy Act — PII-handling modules")
             with b2:
-                sss_active = st.checkbox("SSS/PhilHealth/DOLE 10% (Attendance)", value=True, help="Statutory timekeeping & remittance")
-                dole_active = st.checkbox("DOLE Leave 5% (Leave Mgmt)", value=True, help="Labor standard leave compliance")
+                sss_active = st.checkbox("SSS/PhilHealth 10% (Payroll)", value=True, help="SSS employer delinquency & PhilHealth remittance")
+                dole_active = st.checkbox("DOLE 5% (Payroll, Attendance, Leave)", value=True, help="Labor Code Arts. 83–87 wage & leave standards")
 
             active_penalties = set()
             if bir_active: active_penalties.add("bir")
@@ -143,13 +143,14 @@ def render(df: pd.DataFrame):
                         rate += STATUTORY_PENALTIES[p_key]["rate"]
                 return rate
 
-            # Compute live PAF metrics on the scoped dataset
-            paf_df = df.copy()
+            # Compute live PAF metrics on bugs only (n=1,131 per manuscript Table 4.5)
+            paf_df = df[df["type"] == "Bug"].copy() if "type" in df.columns else df.copy()
             paf_df["base_hrs"] = paf_df["severity"].map(BASE_FIX_HRS).fillna(1)
             paf_df["domain_mult"] = paf_df["domain_multiplier"] if "domain_multiplier" in paf_df.columns else paf_df["module"].map(DOMAIN_MULT).fillna(DEFAULT_MULT)
             paf_df["stat_rate"] = paf_df["module"].apply(get_ticket_statutory)
 
-            c_prev = float((paf_df["base_hrs"] * HOURLY_RATE * paf_df["domain_mult"] * BOEHM_PREVENTION).sum())
+            # Prevention = H_i × R_eng × 1 (no domain multiplier per manuscript §3.5.3 & Table 4.5)
+            c_prev = float((paf_df["base_hrs"] * HOURLY_RATE * BOEHM_PREVENTION).sum())
             c_appr = c_prev * 1.5
             c_int = float((paf_df["base_hrs"] * HOURLY_RATE * paf_df["domain_mult"] * BOEHM_STAGING).sum())
             c_ext_base = paf_df["base_hrs"] * HOURLY_RATE * paf_df["domain_mult"] * BOEHM_PRODUCTION
@@ -170,9 +171,9 @@ def render(df: pd.DataFrame):
             )
             st.markdown(
                 "- **Payroll (+25%):** BIR Sec. 248 tax surcharge & remittance penalties.\n"
-                "- **Compliance (+15%):** RA 10173 Data Privacy Act regulatory exposure.\n"
-                "- **Attendance (+10%):** DOLE timekeeping & SSS/PhilHealth contribution impact.\n"
-                "- **Leave Management (+5%):** Philippine statutory leave compliance liability."
+                "- **Data Modules (+15%):** RA 10173 DPA — Settings & RBAC, Employees, Users, Compliance, Auth & Gateway, Profile & Account Settings, Audit Logs.\n"
+                "- **Payroll (+10%):** SSS/PhilHealth employer delinquency surcharge.\n"
+                "- **Payroll, Attendance, Leave (+5%):** DOLE Labor Code Arts. 83–87 wage & leave standards."
             )
 
     with c_knap:
@@ -197,7 +198,9 @@ def render(df: pd.DataFrame):
             )
 
             open_mask = (df["is_resolved"] == 0) if "is_resolved" in df.columns else (df["status"] != "Verified")
-            backlog_df = df[open_mask].copy() if open_mask.any() else df.copy()
+            bug_mask = (df["type"] == "Bug") if "type" in df.columns else pd.Series(True, index=df.index)
+            combined_mask = open_mask & bug_mask
+            backlog_df = df[combined_mask].copy() if combined_mask.any() else df[bug_mask].copy()
 
             backlog_df["weight"] = backlog_df["severity"].map(INSPECT_HRS).fillna(1).astype(int)
             backlog_df["domain_mult"] = backlog_df["domain_multiplier"] if "domain_multiplier" in backlog_df.columns else backlog_df["module"].map(DOMAIN_MULT).fillna(DEFAULT_MULT)

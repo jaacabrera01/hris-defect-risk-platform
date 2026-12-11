@@ -21,7 +21,7 @@ def render(df: pd.DataFrame):
             """,
             unsafe_allow_html=True
         )
-        st.caption("Monthly intake volume, resolution cycle-time distributions, and empirical fix-turnaround statistics across all HRIS modules.")
+        st.caption("Tracking monthly defect volume, resolution performance, and turnaround behavior across 14 HRIS modules.")
 
     st.markdown("<div style='height: 2px;'></div>", unsafe_allow_html=True)
 
@@ -33,13 +33,13 @@ def render(df: pd.DataFrame):
                 """
                 <div class="superset-chart-header">
                     <div>
-                        <h4 class="superset-chart-title">📅 Monthly Defect Intake Volume</h4>
+                        <h4 class="superset-chart-title">📅 Monthly Ticket Intake Volume</h4>
                     </div>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
-            st.caption("Spline area chart of monthly bug intake volume; peaks align with statutory tax & payroll cutoff cycles.")
+            st.caption("Monthly ticket intake volume across the May–November 2026 observation period (all 1,254 records: bugs, ideas, and questions).")
 
             df_trends = df.copy()
             if "created_at" in df_trends.columns:
@@ -64,7 +64,7 @@ def render(df: pd.DataFrame):
                         fillcolor="rgba(31, 168, 201, 0.18)"
                     )
                     fig_trend.add_annotation(
-                        text="Peaks align with statutory tax & payroll cutoff cycles",
+                        text="Intake volume peaked in July (262 records) and September (247 records) 2026",
                         xref="paper", yref="paper", x=0.01, y=1.12, xanchor="left",
                         showarrow=False, font=dict(size=10, color="#64748B")
                     )
@@ -80,8 +80,11 @@ def render(df: pd.DataFrame):
 
     with col_right:
         with st.container(border=True):
-            df_bugs_med = df[df["type"] == "Bug"] if "type" in df.columns else df
-            crit_med_val = df_bugs_med[df_bugs_med["severity"] == "Critical"]["resolution_days"].dropna().median() if "resolution_days" in df_bugs_med.columns else 8.7
+            if "type" in df.columns and "is_resolved" in df.columns:
+                df_bugs_med = df[(df["type"] == "Bug") & (df["is_resolved"] == 1)].copy()
+            else:
+                df_bugs_med = df[df["type"] == "Bug"].copy() if "type" in df.columns else df.copy()
+            crit_med_val = df_bugs_med[df_bugs_med["severity"] == "Critical"]["resolution_days"].dropna().median() if "resolution_days" in df_bugs_med.columns else 8.9
             st.markdown(
                 """
                 <div class="superset-chart-header" style="margin-bottom: 2px;">
@@ -92,10 +95,10 @@ def render(df: pd.DataFrame):
                 """,
                 unsafe_allow_html=True
             )
-            st.caption(f"Empirical cycle-time boxplots by severity tier — Critical median {crit_med_val:.1f}d reflects cross-module coordination overhead.")
+            st.caption(f"Critical median = {crit_med_val:.1f} days; higher cycle times are consistent with greater technical complexity and cross-module dependencies.")
 
             if "resolution_days" in df.columns and "severity" in df.columns:
-                clean_res = df.dropna(subset=["resolution_days", "severity"]).copy()
+                clean_res = df_bugs_med.dropna(subset=["resolution_days", "severity"]).copy()
                 clean_res = clean_res[clean_res["resolution_days"] >= 0]
                 
                 if len(clean_res) > 0:

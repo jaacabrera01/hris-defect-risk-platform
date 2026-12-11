@@ -61,6 +61,8 @@ def load_defect_data():
                     df[col] = df[col].fillna("Unknown").astype(str)
             if "resolution_days" in df.columns:
                 df["resolution_days"] = pd.to_numeric(df["resolution_days"], errors="coerce")
+            if "is_resolved" in df.columns:
+                df["is_resolved"] = pd.to_numeric(df["is_resolved"], errors="coerce").fillna(0).astype(int)
             return df
 
     # Fallback synthetic frame if data file is missing

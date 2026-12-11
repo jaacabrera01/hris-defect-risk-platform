@@ -24,7 +24,7 @@ def render(df: pd.DataFrame):
     """
     bundle = load_model_bundle()
     pipe = bundle.get("pipeline") if bundle else None
-    threshold = 0.27  # Calibrated OOF threshold t* (corrected from bundle's 29.0)
+    threshold = 0.29  # t* = 29.0% as documented in manuscript (OOF F2 calibration)
     threshold_pct = round(threshold * 100, 1)
     elevated_floor = 0.10
 
@@ -68,7 +68,7 @@ def render(df: pd.DataFrame):
                     <span class="superset-kpi-label" style="font-size: 0.68rem;">Tier 2: Elevated Risk</span>
                     <span class="superset-pill pill-warning" style="font-size: 0.64rem;">Review</span>
                 </div>
-                <div class="superset-kpi-value" style="color: #FF7F44; font-size: 1.40rem; line-height: 1.1;">[INVESTIGATE]</div>
+                <div class="superset-kpi-value" style="color: #FF7F44; font-size: 1.40rem; line-height: 1.1;">[INVESTIGATE / VERIFY]</div>
                 <div class="superset-kpi-subtext" style="font-size: 0.68rem;">Risk Score 10.0% - {threshold_pct:.1f}% (QA Review)</div>
                 """,
                 unsafe_allow_html=True
@@ -94,7 +94,9 @@ def render(df: pd.DataFrame):
     with c_tbl:
         with st.container(border=True):
             open_mask = (df["is_resolved"] == 0) if "is_resolved" in df.columns else (df["status"] != "Verified")
-            backlog_df = df[open_mask].copy() if open_mask.any() else df.head(30).copy()
+            bug_mask = (df["type"] == "Bug") if "type" in df.columns else pd.Series(True, index=df.index)
+            combined_mask = open_mask & bug_mask
+            backlog_df = df[combined_mask].copy() if combined_mask.any() else df.head(30).copy()
 
             if pipe is not None and len(backlog_df) > 0:
                 score_in = pd.DataFrame({
@@ -107,7 +109,7 @@ def render(df: pd.DataFrame):
                 backlog_df["Risk Score"] = 0.0
 
             backlog_df["Gate Decision"] = backlog_df["Risk Score"].apply(
-                lambda r: "[BLOCK RELEASE]" if r >= threshold else ("[INVESTIGATE]" if r >= elevated_floor else "[DEPLOY CLEAR]")
+                lambda r: "[BLOCK RELEASE]" if r >= threshold else ("[INVESTIGATE / VERIFY]" if r >= elevated_floor else "[DEPLOY CLEAR]")
             )
             backlog_df = backlog_df.sort_values("Risk Score", ascending=False)
             blocked_n = int((backlog_df["Risk Score"] >= threshold).sum())
