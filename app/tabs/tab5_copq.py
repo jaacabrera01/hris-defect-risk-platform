@@ -146,7 +146,7 @@ def render(df: pd.DataFrame):
             # Compute live PAF metrics on bugs only (n=1,131 per manuscript Table 4.5)
             paf_df = df[df["type"] == "Bug"].copy() if "type" in df.columns else df.copy()
             paf_df["base_hrs"] = paf_df["severity"].map(BASE_FIX_HRS).fillna(1)
-            paf_df["domain_mult"] = paf_df["domain_multiplier"] if "domain_multiplier" in paf_df.columns else paf_df["module"].map(DOMAIN_MULT).fillna(DEFAULT_MULT)
+            paf_df["domain_mult"] = paf_df["module"].map(DOMAIN_MULT).fillna(DEFAULT_MULT)  # always use manuscript Table 3.3 values
             paf_df["stat_rate"] = paf_df["module"].apply(get_ticket_statutory)
 
             # Prevention = H_i × R_eng × 1 (no domain multiplier per manuscript §3.5.3 & Table 4.5)
@@ -203,7 +203,7 @@ def render(df: pd.DataFrame):
             backlog_df = df[combined_mask].copy() if combined_mask.any() else df[bug_mask].copy()
 
             backlog_df["weight"] = backlog_df["severity"].map(BASE_FIX_HRS).fillna(1).astype(int)
-            backlog_df["domain_mult"] = backlog_df["domain_multiplier"] if "domain_multiplier" in backlog_df.columns else backlog_df["module"].map(DOMAIN_MULT).fillna(DEFAULT_MULT)
+            backlog_df["domain_mult"] = backlog_df["module"].map(DOMAIN_MULT).fillna(DEFAULT_MULT)  # always use manuscript Table 3.3 values
             backlog_df["stat_rate"] = backlog_df["module"].apply(get_ticket_statutory)
             backlog_df["base_hrs"] = backlog_df["severity"].map(BASE_FIX_HRS).fillna(1)
             backlog_df["avoided_val"] = (
