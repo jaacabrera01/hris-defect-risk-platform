@@ -188,7 +188,7 @@ def render(df: pd.DataFrame):
                 """,
                 unsafe_allow_html=True
             )
-            st.caption("0/1 Knapsack solver — selects the highest avoided-cost tickets within the available QA remediation hours.")
+            st.caption("0/1 Knapsack solver — selects the highest avoided-cost tickets within the available QA remediation hours. Optimization uses the active unresolved backlog (n = 60) and manuscript-aligned remediation weights (Critical=8h, Major=4h, Minor=2h, Trivial=1h).")
 
             sprint_capacity = st.select_slider(
                 "Sprint QA Remediation Hours (Capacity W):",
