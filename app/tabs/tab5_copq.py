@@ -163,7 +163,7 @@ def render(df: pd.DataFrame):
             st.markdown(
                 f"""
                 <div class="superset-scope-banner">
-                    <span>Total Statutory Overlay Exposure: <b>{_fmt_php(c_stat_only)}</b> across {len(paf_df):,} tickets</span>
+                    <span>Modeled Statutory Overlay Exposure (Selected Regimes): <b>{_fmt_php(c_stat_only)}</b> across {len(paf_df):,} tickets</span>
                     <span class="superset-pill pill-danger">Statutory Rigor</span>
                 </div>
                 """,
