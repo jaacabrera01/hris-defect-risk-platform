@@ -330,7 +330,7 @@ def render(df: pd.DataFrame):
                 """,
                 unsafe_allow_html=True
             )
-            st.caption("Ranked by avoided statutory liability per QA inspection hour")
+            st.caption("Ranked by avoided CoPQ exposure per QA remediation hour")
             col_candidates = ["ticket_id", "key", "module", "submodule", "sub_module", "severity", "weight", "avoided_val", "title"]
             display_cols = [c for c in col_candidates if c in selected_df.columns]
             view_df = selected_df[display_cols].sort_values("avoided_val", ascending=False).copy()
