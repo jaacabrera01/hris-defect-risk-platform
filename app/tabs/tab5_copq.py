@@ -33,7 +33,10 @@ STATUTORY_PENALTIES = {
     # Compliance (DSAR/DPO), Authentication & Gateway (SSO/session), Profile & Account Settings, Audit Logs
     "dpa": {"name": "RA 10173 DPA 15%", "rate": 0.15, "modules": ["Settings & RBAC Management", "Employees", "Users", "Compliance", "Authentication & Gateway", "Profile & Account Settings", "Audit Logs"]},
     "sss": {"name": "SSS/PhilHealth 10%", "rate": 0.10, "modules": ["Payroll"]},
-    "dole": {"name": "DOLE 5%", "rate": 0.05, "modules": ["Payroll", "Attendance", "Leave Management"]},
+    # DOLE Labor Code covers wage/leave modules + RBAC/Employees (labor records) + Performance (PD 442 Art. standards)
+    "dole": {"name": "DOLE 5%", "rate": 0.05, "modules": ["Payroll", "Attendance", "Leave Management", "Settings & RBAC Management", "Employees", "Performance"]},
+    # BSP Circular / electronic settlement reversal reserve — Payroll & Expenses
+    "settlement": {"name": "BSP Settlement 5%", "rate": 0.05, "modules": ["Payroll", "Expenses"]},
 }
 
 INSPECT_HRS = {
@@ -126,15 +129,17 @@ def render(df: pd.DataFrame):
             with b1:
                 bir_active = st.checkbox("BIR 25% Surcharge (Payroll)", value=True, help="Section 248 Tax Code")
                 dpa_active = st.checkbox("RA 10173 DPA 15% (Data Modules)", value=True, help="Data Privacy Act — PII-handling modules")
+                settlement_active = st.checkbox("BSP Settlement 5% (Payroll, Expenses)", value=True, help="Electronic settlement reversal & BSP circular penalties — Payroll & Expenses modules")
             with b2:
                 sss_active = st.checkbox("SSS/PhilHealth 10% (Payroll)", value=True, help="SSS employer delinquency & PhilHealth remittance")
-                dole_active = st.checkbox("DOLE 5% (Payroll, Attendance, Leave)", value=True, help="Labor Code Arts. 83–87 wage & leave standards")
+                dole_active = st.checkbox("DOLE 5% (Payroll, Attendance, Leave, RBAC, Employees, Performance)", value=True, help="Labor Code Arts. 83–87 wage, leave & labor-record standards (PD 442)")
 
             active_penalties = set()
             if bir_active: active_penalties.add("bir")
             if dpa_active: active_penalties.add("dpa")
             if sss_active: active_penalties.add("sss")
             if dole_active: active_penalties.add("dole")
+            if settlement_active: active_penalties.add("settlement")
 
             def get_ticket_statutory(mod):
                 rate = 0.0
@@ -173,7 +178,8 @@ def render(df: pd.DataFrame):
                 "- **Payroll (+25%):** BIR Sec. 248 tax surcharge & remittance penalties.\n"
                 "- **Data Modules (+15%):** RA 10173 DPA — Settings & RBAC, Employees, Users, Compliance, Auth & Gateway, Profile & Account Settings, Audit Logs.\n"
                 "- **Payroll (+10%):** SSS/PhilHealth employer delinquency surcharge.\n"
-                "- **Payroll, Attendance, Leave (+5%):** DOLE Labor Code Arts. 83–87 wage & leave standards."
+                "- **Payroll, Attendance, Leave, Settings & RBAC, Employees, Performance (+5%):** DOLE Labor Code Arts. 83–87 wage, leave & labor-record standards (PD 442).\n"
+                "- **Payroll, Expenses (+5%):** BSP electronic settlement reversal & monetary penalty exposure."
             )
 
     with c_knap:
