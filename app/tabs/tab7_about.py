@@ -184,9 +184,10 @@ def render(df: pd.DataFrame):
 
     with st.expander("Defense Errata & Correct Values (Panel Q&A Reference)", expanded=False):
         st.caption(
-            "Known discrepancies between manuscript prose and computed values. "
-            "All dashboard figures reflect the correct values. "
-            "The manuscript cannot be revised post-submission; use this reference when addressing panel questions."
+            "Known discrepancies identified between manuscript prose and computed values. "
+            "Items 2 and 3 (Stacking AUC label; Payroll value density) have been corrected in the revised manuscript (Rev6). "
+            "All dashboard figures reflect the correct values throughout. "
+            "Use this reference when addressing panel questions."
         )
         ERRATA = [
             {
