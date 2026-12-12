@@ -50,16 +50,16 @@ def render(df: pd.DataFrame):
         resolved_df = df[df["status"].isin(["Verified", "Resolved", "Closed"])]
         resolved_count = len(resolved_df)
 
+    resolved_bug_df = resolved_df[resolved_df["type"] == "Bug"] if "type" in resolved_df.columns else resolved_df
+    resolved_bug_count = len(resolved_bug_df)
     open_count = total_tickets - resolved_count
-    resolution_rate = (resolved_count / total_tickets * 100) if total_tickets > 0 else 0.0
+    resolution_rate = (resolved_bug_count / total_bugs * 100) if total_bugs > 0 else 0.0  # bug-specific, matches manuscript 94.7%
 
     # Dynamic summary metrics for banner
     top3_counts = bug_df["module"].value_counts().head(3) if "module" in bug_df.columns else pd.Series(dtype=int)
     top3_mods = top3_counts.index.tolist() if len(top3_counts) else []
-    top3_pct = round(top3_counts.sum() / len(bug_df) * 100, 1) if len(bug_df) > 0 and len(top3_counts) else 51.9
+    top3_pct = sum(round(c / len(bug_df) * 100, 1) for c in top3_counts) if len(bug_df) > 0 and len(top3_counts) else 52.0
     top3_str = ", ".join(f"<b>{m}</b>" for m in top3_mods) if top3_mods else "<b>Attendance</b>, <b>Settings & RBAC Management</b>, <b>Leave Management</b>"
-    resolved_bug_df = resolved_df[resolved_df["type"] == "Bug"] if "type" in resolved_df.columns else resolved_df
-    resolved_bug_count = len(resolved_bug_df)
     open_bug_count = max(total_bugs - resolved_bug_count, 0)
     other_open_count = max(open_count - open_bug_count, 0)
     # Status breakdown of unresolved bugs (41 New, 19 Wontfix per manuscript)
@@ -187,8 +187,8 @@ def render(df: pd.DataFrame):
                     <span class="superset-kpi-label" style="font-size: 0.68rem;">Open / Unresolved</span>
                     <span class="superset-pill pill-warning" style="font-size: 0.64rem;">Open</span>
                 </div>
-                <div class="superset-kpi-value" style="color: #FF7F44; font-size: 1.40rem; line-height: 1.1;">{open_count:,}</div>
-                <div class="superset-kpi-subtext" style="font-size: 0.68rem;">{open_bug_count:,} unresolved bugs ({new_count} New, {wontfix_count} Wontfix)</div>
+                <div class="superset-kpi-value" style="color: #FF7F44; font-size: 1.40rem; line-height: 1.1;">{open_bug_count:,}</div>
+                <div class="superset-kpi-subtext" style="font-size: 0.68rem;">{new_count} New · {wontfix_count} Wontfix (all types: {open_count:,} open)</div>
                 """,
                 unsafe_allow_html=True
             )
@@ -206,7 +206,7 @@ def render(df: pd.DataFrame):
                     <span class="superset-pill pill-success" style="font-size: 0.64rem;">Closed</span>
                 </div>
                 <div class="superset-kpi-value" style="color: #45B880; font-size: 1.40rem; line-height: 1.1;">{resolution_rate:.1f}%</div>
-                <div class="superset-kpi-subtext" style="font-size: 0.68rem;">{resolved_count:,} resolved records</div>
+                <div class="superset-kpi-subtext" style="font-size: 0.68rem;">{resolved_bug_count:,} resolved bugs</div>
                 """,
                 unsafe_allow_html=True
             )
@@ -279,10 +279,10 @@ def render(df: pd.DataFrame):
                 """,
                 unsafe_allow_html=True
             )
-            st.caption(f"Severity distribution across {total_tickets:,} intake records (Bugs, Ideas, and Questions)")
-            if "severity" in df.columns:
+            st.caption(f"Severity distribution across {total_bugs:,} verified software bugs")
+            if "severity" in bug_df.columns:
                 sev_order = ["Critical", "Major", "Minor", "Trivial"]
-                sev_counts = df["severity"].value_counts().reindex(sev_order).dropna().reset_index()
+                sev_counts = bug_df["severity"].value_counts().reindex(sev_order).dropna().reset_index()
                 sev_counts.columns = ["Severity", "Count"]
                 superset_sev_map = {
                     "Critical": "#E04355",
