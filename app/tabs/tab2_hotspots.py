@@ -87,7 +87,7 @@ def render(df: pd.DataFrame):
     col_mod, col_sub = st.columns([1, 1])
 
     with col_mod:
-        with st.container(border=True):
+        with st.container(border=True, height=460):
             st.markdown(
                 """
                 <div class="superset-chart-header" style="margin-bottom: 2px;">
@@ -136,7 +136,7 @@ def render(df: pd.DataFrame):
                 st.plotly_chart(fig_mod, use_container_width=True, config={"displayModeBar": False})
 
     with col_sub:
-        with st.container(border=True):
+        with st.container(border=True, height=460):
             st.markdown(
                 """
                 <div class="superset-chart-header" style="margin-bottom: 2px;">
@@ -257,7 +257,7 @@ def render(df: pd.DataFrame):
     col_sla, col_detail = st.columns([1, 1])
 
     with col_sla:
-        with st.container(border=True):
+        with st.container(border=True, height=475):
             st.markdown(
                 f"""
                 <div class="superset-chart-header" style="margin-bottom: 4px;">
@@ -308,7 +308,7 @@ def render(df: pd.DataFrame):
 
 
     with col_detail:
-        with st.container(border=True):
+        with st.container(border=True, height=475):
             st.markdown(
                 """
                 <div class="superset-chart-header" style="margin-bottom: 2px;">

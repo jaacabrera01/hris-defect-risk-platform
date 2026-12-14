@@ -144,7 +144,7 @@ def render(df: pd.DataFrame):
     k1, k2, k3, k4 = st.columns(4)
 
     with k1:
-        with st.container(border=True):
+        with st.container(border=True, height=145):
             st.markdown(
                 f"""
                 <div class="superset-kpi-header" style="margin-bottom: 2px;">
@@ -162,7 +162,7 @@ def render(df: pd.DataFrame):
                 st.plotly_chart(fig_spk1, use_container_width=True, config={"displayModeBar": False})
 
     with k2:
-        with st.container(border=True):
+        with st.container(border=True, height=145):
             st.markdown(
                 f"""
                 <div class="superset-kpi-header" style="margin-bottom: 2px;">
@@ -180,7 +180,7 @@ def render(df: pd.DataFrame):
                 st.plotly_chart(fig_spk2, use_container_width=True, config={"displayModeBar": False})
 
     with k3:
-        with st.container(border=True):
+        with st.container(border=True, height=145):
             st.markdown(
                 f"""
                 <div class="superset-kpi-header" style="margin-bottom: 2px;">
@@ -188,7 +188,7 @@ def render(df: pd.DataFrame):
                     <span class="superset-pill pill-warning" style="font-size: 0.64rem;">Open</span>
                 </div>
                 <div class="superset-kpi-value" style="color: #FF7F44; font-size: 1.40rem; line-height: 1.1;">{open_bug_count:,}</div>
-                <div class="superset-kpi-subtext" style="font-size: 0.68rem;">{new_count} New · {wontfix_count} Wontfix (all types: {open_count:,} open)</div>
+                <div class="superset-kpi-subtext" style="font-size: 0.68rem;">{new_count} New · {wontfix_count} Wontfix · {open_count} total open</div>
                 """,
                 unsafe_allow_html=True
             )
@@ -198,7 +198,7 @@ def render(df: pd.DataFrame):
                 st.plotly_chart(fig_spk3, use_container_width=True, config={"displayModeBar": False})
 
     with k4:
-        with st.container(border=True):
+        with st.container(border=True, height=145):
             st.markdown(
                 f"""
                 <div class="superset-kpi-header" style="margin-bottom: 2px;">

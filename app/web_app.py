@@ -150,10 +150,10 @@ st.markdown(
 tab_names = [
     "📊 Executive Overview",
     "🔥 Module Hotspots & EDA",
-    "📈 Defect Trends & Cycle Time",
+    "📈 Trends & Cycle Time",
     "🤖 ML Risk Predictor",
-    "💰 CoPQ & Knapsack Optimizer",
-    "🛡️ Release Gate & SHAP Audit",
+    "💰 CoPQ Optimizer",
+    "🛡️ Release Gate",
     "📚 About & Methodology",
 ]
 

@@ -92,7 +92,7 @@ def render(df: pd.DataFrame):
     c_tbl, c_shap = st.columns([1, 1])
 
     with c_tbl:
-        with st.container(border=True):
+        with st.container(border=True, height=435):
             open_mask = (df["is_resolved"] == 0) if "is_resolved" in df.columns else (df["status"] != "Verified")
             bug_mask = (df["type"] == "Bug") if "type" in df.columns else pd.Series(True, index=df.index)
             combined_mask = open_mask & bug_mask
@@ -153,7 +153,7 @@ def render(df: pd.DataFrame):
             )
 
     with c_shap:
-        with st.container(border=True):
+        with st.container(border=True, height=435):
             st.markdown(
                 """
                 <div class="superset-chart-header">

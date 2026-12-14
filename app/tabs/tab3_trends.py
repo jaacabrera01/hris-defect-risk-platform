@@ -28,7 +28,7 @@ def render(df: pd.DataFrame):
     col_left, col_right = st.columns([1, 1])
 
     with col_left:
-        with st.container(border=True):
+        with st.container(border=True, height=415):
             st.markdown(
                 """
                 <div class="superset-chart-header">
@@ -79,7 +79,7 @@ def render(df: pd.DataFrame):
                     st.plotly_chart(fig_trend, use_container_width=True, config={"displayModeBar": False})
 
     with col_right:
-        with st.container(border=True):
+        with st.container(border=True, height=415):
             if "type" in df.columns and "is_resolved" in df.columns:
                 df_bugs_med = df[(df["type"] == "Bug") & (df["is_resolved"] == 1)].copy()
             else:

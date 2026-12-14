@@ -112,7 +112,7 @@ def render(df: pd.DataFrame):
     c_stat, c_knap = st.columns([1, 1])
 
     with c_stat:
-        with st.container(border=True):
+        with st.container(border=True, height=635):
             st.markdown(
                 """
                 <div class="superset-chart-header">
@@ -183,7 +183,7 @@ def render(df: pd.DataFrame):
             )
 
     with c_knap:
-        with st.container(border=True):
+        with st.container(border=True, height=635):
             st.markdown(
                 """
                 <div class="superset-chart-header">
@@ -269,7 +269,7 @@ def render(df: pd.DataFrame):
     # PAF Cost Escalation Architecture (4 Live Superset Big Number Cards)
     p1, p2, p3, p4 = st.columns(4)
     with p1:
-        with st.container(border=True):
+        with st.container(border=True, height=125):
             st.markdown(
                 f"""
                 <div class="superset-kpi-header" style="margin-bottom: 2px;">
@@ -277,12 +277,12 @@ def render(df: pd.DataFrame):
                     <span class="superset-pill pill-success" style="font-size: 0.64rem;">1.0x Base</span>
                 </div>
                 <div class="superset-kpi-value" style="color: #45B880; font-size: 1.40rem; line-height: 1.1;">{_fmt_php(c_prev)}</div>
-                <div class="superset-kpi-subtext" style="font-size: 0.68rem;">Requirements & early design review</div>
+                <div class="superset-kpi-subtext" style="font-size: 0.68rem;">Early requirements review</div>
                 """,
                 unsafe_allow_html=True
             )
     with p2:
-        with st.container(border=True):
+        with st.container(border=True, height=125):
             st.markdown(
                 f"""
                 <div class="superset-kpi-header" style="margin-bottom: 2px;">
@@ -295,7 +295,7 @@ def render(df: pd.DataFrame):
                 unsafe_allow_html=True
             )
     with p3:
-        with st.container(border=True):
+        with st.container(border=True, height=125):
             st.markdown(
                 f"""
                 <div class="superset-kpi-header" style="margin-bottom: 2px;">
@@ -308,7 +308,7 @@ def render(df: pd.DataFrame):
                 unsafe_allow_html=True
             )
     with p4:
-        with st.container(border=True):
+        with st.container(border=True, height=125):
             st.markdown(
                 f"""
                 <div class="superset-kpi-header" style="margin-bottom: 2px;">
