@@ -148,13 +148,13 @@ st.markdown(
 # 6. Segmented Button-Tab Navigation (Replicated from jaacabrera01/mban626_jac)
 # -----------------------------------------------------------------------------
 tab_names = [
-    "📊 Executive Overview",
-    "🔥 Module Hotspots & EDA",
-    "📈 Trends & Cycle Time",
-    "🤖 ML Risk Predictor",
-    "💰 CoPQ Optimizer",
-    "🛡️ Release Gate",
-    "📚 About & Methodology",
+    "Executive Overview",
+    "Module Hotspots & EDA",
+    "Trends & Cycle Time",
+    "ML Risk Predictor",
+    "CoPQ Optimizer",
+    "Release Gate",
+    "About & Methodology",
 ]
 
 # Read active_tab from query params for state persistence across browser refresh
