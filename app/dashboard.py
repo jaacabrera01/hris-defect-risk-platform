@@ -90,7 +90,7 @@ st.markdown(
 # ══════════════════════════════════════════════════════════════════════════════
 # SECTION 1: EXECUTIVE OVERVIEW
 # ══════════════════════════════════════════════════════════════════════════════
-if selected_tab == "📊 Executive Overview":
+if selected_tab == "Executive Overview":
     bugs = df[df["type"] == "Bug"]
     high_risk = bugs[bugs["is_high_risk"] == 1] if "is_high_risk" in bugs.columns else bugs[bugs["severity"] == "Critical"]
     resolved_count = int((df["is_resolved"] == 1).sum()) if "is_resolved" in df.columns else int(df["status"].isin(["Verified", "Done"]).sum())
@@ -467,7 +467,7 @@ elif selected_tab == "🤖 ML Risk Scores":
 
         kpi4_c = st.columns(4)
         with kpi4_c[0]:
-            st.markdown(ui.render_kpi_card("Test ROC-AUC", f"{test_auc:.3f}", "Balanced Random Forest", "🎯", "#1B82EC"), unsafe_allow_html=True)
+            st.markdown(ui.render_kpi_card("Test ROC-AUC", f"{test_auc:.3f}", "Weighted Random Forest", "🎯", "#1B82EC"), unsafe_allow_html=True)
         with kpi4_c[1]:
             st.markdown(ui.render_kpi_card("Calibrated Cutoff", f"{threshold_pct:.1f}%", "5-Fold OOF Cost Calibrated", "⚖️", "#F16C69"), unsafe_allow_html=True)
         with kpi4_c[2]:
@@ -579,12 +579,14 @@ elif selected_tab == "🤖 ML Risk Scores":
 # ══════════════════════════════════════════════════════════════════════════════
 # SECTION 5: PAF COST FRAMEWORK + KNAPSACK OPTIMIZER
 # Prevention · Appraisal · Failure (Internal + External)
-# Boehm 1:10:100 shift-left multiplier + Philippine statutory overlays
+# Calibrated 1:4:15 Agile SaaS shift-left multiplier + Philippine statutory overlays
 # ══════════════════════════════════════════════════════════════════════════════
 elif selected_tab == "💰 Cost Estimator":
 
     # ── PAF constants ──────────────────────────────────────────────────────────
-    _BOEHM_PREV = 1;  _BOEHM_STAG = 10;  _BOEHM_PROD = 100
+    _BOEHM_PREV = 1;  _BOEHM_STAG = 4;  _BOEHM_PROD = 15
+    _ESCAPE_RATE = {"Critical": 0.20, "Major": 0.10, "Minor": 0.05, "Trivial": 0.02, "Unknown": 0.05}
+    _STAT_ELIGIBLE = {"Critical", "Major"}
     _DOMAIN_MULT = {
         "Payroll": 3.5, "Compliance": 3.0, "Attendance": 2.5,
         "Employees": 2.0, "Leave Management": 1.5, "Users": 1.5,
@@ -626,7 +628,7 @@ elif selected_tab == "💰 Cost Estimator":
         st.markdown("#### PAF Model Configuration")
         st.caption(
             "Base engineering fix hours per severity, blended developer rate, and statutory overlay toggle. "
-            "Costs are scaled by Boehm's 1:10:100 multiplier and HRIS domain risk weights."
+            "Costs are scaled by the calibrated 1:4:15 Agile SaaS multiplier, severity escape rates, and HRIS domain risk weights."
         )
         p1, p2, p3, p4, p5, p6 = st.columns(6)
         _fix = {
@@ -642,10 +644,12 @@ elif selected_tab == "💰 Cost Estimator":
         paf = df.copy()
         paf["base_hrs"]       = paf["severity"].map(_fix).fillna(1)
         paf["domain_mult"]    = paf["domain_multiplier"] if "domain_multiplier" in paf.columns else paf["module"].map(_DOMAIN_MULT).fillna(1.0)
-        paf["stat_rate"]      = (paf["statutory_penalty_rate"] if "statutory_penalty_rate" in paf.columns else paf["module"].apply(_stat_rate)) if _stat_on else 0.0
-        paf["c_prevention"]   = paf["base_hrs"] * _rate * paf["domain_mult"] * _BOEHM_PREV
-        paf["c_internal"]     = paf["base_hrs"] * _rate * paf["domain_mult"] * _BOEHM_STAG
-        paf["c_ext_base"]     = paf["base_hrs"] * _rate * paf["domain_mult"] * _BOEHM_PROD
+        paf["esc_rate"]       = paf["severity"].map(_ESCAPE_RATE).fillna(0.05)
+        _raw_stat             = paf["statutory_penalty_rate"] if "statutory_penalty_rate" in paf.columns else paf["module"].apply(_stat_rate)
+        paf["stat_rate"]      = np.where(paf["severity"].isin(_STAT_ELIGIBLE), _raw_stat, 0.0) if _stat_on else 0.0
+        paf["c_prevention"]   = paf["base_hrs"] * _rate * _BOEHM_PREV
+        paf["c_internal"]     = paf["base_hrs"] * _rate * paf["domain_mult"] * _BOEHM_STAG * (1 - paf["esc_rate"])
+        paf["c_ext_base"]     = paf["base_hrs"] * _rate * paf["domain_mult"] * _BOEHM_PROD * paf["esc_rate"]
         paf["c_statutory"]    = paf["c_ext_base"] * paf["stat_rate"]
         paf["c_external"]     = paf["c_ext_base"] + paf["c_statutory"]
 
@@ -658,9 +662,9 @@ elif selected_tab == "💰 Cost Estimator":
         with k1:
             st.markdown(ui.render_kpi_card("C_Prevention", f"₱{tot_prev:,.0f}", f"1× baseline · {len(paf):,} tickets", "🛡️", "#35A989"), unsafe_allow_html=True)
         with k2:
-            st.markdown(ui.render_kpi_card("C_Internal Failure", f"₱{tot_int:,.0f}", "10× staging fix cost", "🔧", "#F5B225"), unsafe_allow_html=True)
+            st.markdown(ui.render_kpi_card("C_Internal Failure", f"₱{tot_int:,.0f}", "4× staging fix cost (caught in QA)", "🔧", "#F5B225"), unsafe_allow_html=True)
         with k3:
-            st.markdown(ui.render_kpi_card("C_External Failure", f"₱{tot_ext:,.0f}", "100× production hotfix + penalties", "🚨", "#F16C69"), unsafe_allow_html=True)
+            st.markdown(ui.render_kpi_card("C_External Failure", f"₱{tot_ext:,.0f}", "15× production escape + Crit/Maj penalties", "🚨", "#F16C69"), unsafe_allow_html=True)
         with k4:
             st.markdown(ui.render_kpi_card("Statutory Exposure", f"₱{tot_stat:,.0f}", "BIR · DOLE · SSS" if _stat_on else "Overlays disabled", "⚖️", "#29BBE3"), unsafe_allow_html=True)
 
@@ -673,15 +677,15 @@ elif selected_tab == "💰 Cost Estimator":
         )
         fig_paf = go.Figure()
         fig_paf.add_trace(go.Bar(name="Prevention (1×)",        x=by_mod_paf["module"], y=by_mod_paf["prevention"], marker_color="#35A989"))
-        fig_paf.add_trace(go.Bar(name="Staging Fix (10×)",      x=by_mod_paf["module"], y=by_mod_paf["internal"],   marker_color="#F5B225"))
-        fig_paf.add_trace(go.Bar(name="Production Hotfix (100×)", x=by_mod_paf["module"], y=by_mod_paf["external"],  marker_color="#F16C69"))
+        fig_paf.add_trace(go.Bar(name="Staging Fix (4×)",       x=by_mod_paf["module"], y=by_mod_paf["internal"],   marker_color="#F5B225"))
+        fig_paf.add_trace(go.Bar(name="Production Escape (15×)", x=by_mod_paf["module"], y=by_mod_paf["external"],  marker_color="#F16C69"))
         fig_paf.update_layout(barmode="group", title="PAF Cost Comparison by HRIS Module — Prevention vs. Staging vs. Production (₱)")
         ui.format_plot(fig_paf, height=420)
         st.plotly_chart(fig_paf, use_container_width=True)
 
         st.info(
-            f"**Boehm Shift-Left Proof:** Staging fixes cost **{tot_int/max(tot_prev,1):.1f}× more** than prevention; "
-            f"production hotfixes cost **{tot_ext/max(tot_prev,1):.1f}× more** — confirming the 1:10:100 rule across this dataset."
+            f"**Calibrated Shift-Left Proof:** Staging fixes cost **{tot_int/max(tot_prev,1):.1f}×** prevention; "
+            f"escaped production hotfixes cost **{tot_ext/max(tot_prev,1):.1f}×** prevention under the calibrated 1:4:15 Agile SaaS model (grounded in Boehm, 1981; Krasner, 2022)."
         )
 
         if _stat_on:
@@ -736,9 +740,13 @@ elif selected_tab == "💰 Cost Estimator":
         kdf = df.copy()
         kdf["weight"]       = kdf["severity"].map(_insp).fillna(1).astype(int)
         kdf["domain_mult"]  = kdf["domain_multiplier"] if "domain_multiplier" in kdf.columns else kdf["module"].map(_DOMAIN_MULT).fillna(1.0)
-        kdf["stat_rate"]    = kdf["statutory_penalty_rate"] if "statutory_penalty_rate" in kdf.columns else kdf["module"].apply(_stat_rate)
+        kdf["stat_rate"]    = np.where(
+            kdf["severity"].isin(_STAT_ELIGIBLE),
+            kdf["statutory_penalty_rate"] if "statutory_penalty_rate" in kdf.columns else kdf["module"].apply(_stat_rate),
+            0.0,
+        )
         kdf["base_hrs"]     = kdf["severity"].map({"Critical": 8, "Major": 4, "Minor": 2, "Trivial": 1, "Unknown": 1}).fillna(1)
-        kdf["c_avoided"]    = kdf["base_hrs"] * _krate * kdf["domain_mult"] * (_BOEHM_PROD - _BOEHM_STAG) * (1 + kdf["stat_rate"])
+        kdf["c_avoided"]    = kdf["base_hrs"] * _krate * kdf["domain_mult"] * (_BOEHM_PROD * (1 + kdf["stat_rate"]) - _BOEHM_STAG)
 
         _widx, _wval, _wrow = _knapsack(kdf["weight"].values.astype(int), kdf["c_avoided"].values, _budget)
         _sel_df   = kdf.iloc[_widx].copy()

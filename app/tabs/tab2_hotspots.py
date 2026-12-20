@@ -360,7 +360,7 @@ def render(df: pd.DataFrame):
                 detail_df = detail_df[detail_df["submodule"] == drill_sub]
 
             st.markdown(
-                f"<div style='font-size:0.68rem; color:#64748B; margin-bottom:4px;'>Showing <b>{len(detail_df):,}</b> of <b>{len(bug_only_df):,}</b> verified bug records</div>",
+                f"<div style='font-size:0.72rem; color:#64748B; line-height:1.4; margin:4px 0 6px 0; display:block;'>Showing <b>{len(detail_df):,}</b> of <b>{len(bug_only_df):,}</b> verified bug records</div>",
                 unsafe_allow_html=True
             )
 
@@ -370,7 +370,7 @@ def render(df: pd.DataFrame):
                 _detail_slice,
                 use_container_width=True,
                 hide_index=True,
-                height=min(38 + len(_detail_slice) * 35, 290),
+                height=min(38 + len(_detail_slice) * 35, 250),
                 column_config={
                     "ticket_id": st.column_config.TextColumn("Ticket ID"),
                     "module": st.column_config.TextColumn("Module"),

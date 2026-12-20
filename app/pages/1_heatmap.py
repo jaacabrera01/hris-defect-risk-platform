@@ -8,7 +8,7 @@ import sys
 sys.path.append(str(Path(__file__).parent.parent))
 import ui
 
-DATA_PATH = Path(__file__).parent.parent.parent / "data" / "defects.xlsx"
+DATA_PATH = Path(__file__).parent.parent.parent / "dataset" / "defects_use this 1120206.xlsx"
 
 st.set_page_config(
     page_title="Defect Heatmap | Capstone",

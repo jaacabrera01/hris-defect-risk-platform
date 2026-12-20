@@ -20,7 +20,7 @@ def _format_feature_name(raw_name: str) -> str:
 def render(df: pd.DataFrame):
     """
     Tab 6: Pre-Release Gate & Feature Attribution Audit (Apache Superset Design System)
-    Uses the trained Balanced Random Forest pipeline (models/risk_model.pkl) to gate unresolved tickets.
+    Uses the trained Weighted Random Forest pipeline (models/risk_model.pkl) to gate unresolved tickets.
     """
     bundle = load_model_bundle()
     pipe = bundle.get("pipeline") if bundle else None
@@ -167,7 +167,7 @@ def render(df: pd.DataFrame):
             st.caption("Top 10 Global TreeSHAP Predictors (Mean |φ_j|, probability margin scale) — intake priority and bug-text keywords drive the highest risk signal (Table 4.8; computed on n=1,131 verified bugs via shap.TreeExplainer).")
 
             # Precomputed global TreeSHAP mean |φ_j| values — manuscript Table 4.8
-            # (shap.TreeExplainer applied to champion BRF on n=1,131 verified bugs)
+            # (shap.TreeExplainer applied to champion WRF on n=1,131 verified bugs)
             _SHAP_TOP10 = [
                 ("Priority: High (Intake)",       0.0202),
                 ("Text Token: 'reproduce'",        0.0105),

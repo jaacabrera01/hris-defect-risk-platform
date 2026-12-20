@@ -9,7 +9,7 @@ import numpy as np
 sys.path.append(str(Path(__file__).parent.parent))
 import ui
 
-DATA_PATH = Path(__file__).parent.parent.parent / "data" / "defects.xlsx"
+DATA_PATH = Path(__file__).parent.parent.parent / "dataset" / "defects_use this 1120206.xlsx"
 
 st.set_page_config(
     page_title="Cost Estimator | Capstone",
@@ -19,10 +19,13 @@ st.set_page_config(
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 
-# Boehm 1:10:100 shift-left multipliers
+# Calibrated Agile SaaS shift-left multipliers (1:4:15) & severity-weighted escape rates
+# Grounded in Boehm (1981) shift-left principle, calibrated to modern SaaS (Krasner, 2022; Tunkel & Herbold, 2022)
 BOEHM_PREVENTION = 1
-BOEHM_STAGING    = 10
-BOEHM_PRODUCTION = 100
+BOEHM_STAGING    = 4
+BOEHM_PRODUCTION = 15
+ESCAPE_RATE = {"Critical": 0.20, "Major": 0.10, "Minor": 0.05, "Trivial": 0.02, "Blocker": 0.20, "High": 0.10, "Medium": 0.05, "Low": 0.02, "Unknown": 0.05}
+STAT_ELIGIBLE_SEVERITIES = {"Critical", "Major", "Blocker", "High"}
 
 # HRIS domain risk multipliers (Payroll/Tax: 3.5×, RBAC/Privacy: 3.0×,
 # Attendance/Compliance: 2.0–2.5×, Others: 1.0–1.5×)
@@ -171,13 +174,13 @@ tab_paf, tab_knapsack, tab_severity, tab_empirical, tab_roi = st.tabs([
 # ══════════════════════════════════════════════════════════════════════════════
 # TAB 1 — PAF COST FRAMEWORK
 # Prevention · Appraisal · Failure (Internal + External)
-# Boehm 1:10:100 shift-left multiplier + Philippine statutory overlays
+# Calibrated Agile SaaS 1:4:15 shift-left multiplier + Philippine statutory overlays
 # ══════════════════════════════════════════════════════════════════════════════
 with tab_paf:
     st.markdown("#### PAF Model Configuration")
     st.caption(
         "Base engineering fix hours per severity tier, blended developer rate, and statutory overlay toggle. "
-        "The model then scales each cost component using Boehm's 1:10:100 multiplier and HRIS domain risk weights."
+        "Scales each cost component using the calibrated 1:4:15 Agile SaaS shift-left multiplier, severity-weighted escape rates, and HRIS domain risk weights."
     )
 
     cfg1, cfg2, cfg3, cfg4, cfg5, cfg6 = st.columns(6)
@@ -211,19 +214,24 @@ with tab_paf:
     paf = working_df.copy()
     paf["base_hrs"]       = paf["severity"].map(fix_hrs).fillna(1)
     paf["domain_mult"]    = paf["module"].map(DOMAIN_MULT).fillna(DEFAULT_MULT)
-    paf["statutory_rate"] = paf["module"].apply(lambda m: get_statutory_rate(m, active_stat_keys))
+    paf["esc_rate"]       = paf["severity"].map(ESCAPE_RATE).fillna(0.05)
+    paf["statutory_rate"] = np.where(
+        paf["severity"].isin(STAT_ELIGIBLE_SEVERITIES),
+        paf["module"].apply(lambda m: get_statutory_rate(m, active_stat_keys)),
+        0.0,
+    )
 
     paf["c_prevention"] = (
-        paf["base_hrs"] * hourly_rate_paf * paf["domain_mult"] * BOEHM_PREVENTION
+        paf["base_hrs"] * hourly_rate_paf * BOEHM_PREVENTION
     )
     paf["c_appraisal"] = (
-        paf["base_hrs"] * hourly_rate_paf * paf["domain_mult"] * 1.5
+        paf["c_prevention"] * 1.5
     )
     paf["c_internal"] = (
-        paf["base_hrs"] * hourly_rate_paf * paf["domain_mult"] * BOEHM_STAGING
+        paf["base_hrs"] * hourly_rate_paf * paf["domain_mult"] * BOEHM_STAGING * (1 - paf["esc_rate"])
     )
-    # External failure = production hotfix (100×) + statutory penalties on top of base
-    paf["c_ext_base"]  = paf["base_hrs"] * hourly_rate_paf * paf["domain_mult"] * BOEHM_PRODUCTION
+    # External failure = production hotfix (15× × escape rate) + statutory penalties on Critical/Major
+    paf["c_ext_base"]  = paf["base_hrs"] * hourly_rate_paf * paf["domain_mult"] * BOEHM_PRODUCTION * paf["esc_rate"]
     paf["c_statutory"] = paf["c_ext_base"] * paf["statutory_rate"]
     paf["c_external"]  = paf["c_ext_base"] + paf["c_statutory"]
 
@@ -246,14 +254,14 @@ with tab_paf:
         st.markdown(
             ui.render_kpi_card(
                 "C_Internal Failure", f"₱{total_int:,.0f}",
-                f"10× staging fix cost", "🔧", "#F59E0B",
+                "4× staging fix cost (caught in QA)", "🔧", "#F59E0B",
             ), unsafe_allow_html=True,
         )
     with k3:
         st.markdown(
             ui.render_kpi_card(
                 "C_External Failure", f"₱{total_ext:,.0f}",
-                f"100× production hotfix + penalties", "🚨", "#EF4444",
+                "15× production escape + Crit/Maj penalties", "🚨", "#EF4444",
             ), unsafe_allow_html=True,
         )
     with k4:
@@ -288,14 +296,14 @@ with tab_paf:
         hovertemplate="<b>%{x}</b><br>Prevention: ₱%{y:,.0f}<extra></extra>",
     ))
     fig_paf.add_trace(go.Bar(
-        name="Staging Fix (10×)", x=by_mod["module"], y=by_mod["internal"],
+        name="Staging Fix (4×)", x=by_mod["module"], y=by_mod["internal"],
         marker_color="#F59E0B",
         hovertemplate="<b>%{x}</b><br>Staging Fix: ₱%{y:,.0f}<extra></extra>",
     ))
     fig_paf.add_trace(go.Bar(
-        name="Production Hotfix (100×)", x=by_mod["module"], y=by_mod["external"],
+        name="Production Escape (15×)", x=by_mod["module"], y=by_mod["external"],
         marker_color="#EF4444",
-        hovertemplate="<b>%{x}</b><br>Production Hotfix: ₱%{y:,.0f}<extra></extra>",
+        hovertemplate="<b>%{x}</b><br>Production Escape: ₱%{y:,.0f}<extra></extra>",
     ))
     fig_paf.update_layout(
         barmode="group",
@@ -308,17 +316,16 @@ with tab_paf:
     ratio_int_prev = total_int / max(total_prev, 1)
     ratio_ext_prev = total_ext / max(total_prev, 1)
     st.info(
-        f"**Boehm Shift-Left Proof:** Staging fixes cost **{ratio_int_prev:.1f}× more** than prevention "
-        f"and production hotfixes cost **{ratio_ext_prev:.1f}× more** than prevention — "
-        f"confirming the 1:10:100 rule across this dataset."
+        f"**Calibrated Shift-Left Proof:** Staging fixes cost **{ratio_int_prev:.1f}×** prevention "
+        f"and escaped production hotfixes cost **{ratio_ext_prev:.1f}×** prevention under the calibrated 1:4:15 Agile SaaS model (grounded in Boehm, 1981; Krasner, 2022)."
     )
 
     # ── Statutory overlay breakdown table ────────────────────────────────────
     if statutory_on:
         st.markdown("#### Philippine Statutory Risk Overlay Detail")
         st.caption(
-            "Estimated regulatory penalty exposure on top of the 100× production hotfix cost "
-            "for defects that escape to production in high-compliance HRIS modules."
+            "Estimated regulatory penalty exposure on top of the 15× production hotfix cost "
+            "for Critical/Major defects that escape to production in high-compliance HRIS modules."
         )
         stat_rows = []
         for module, penalties in STATUTORY_MODULES.items():
@@ -421,19 +428,21 @@ with tab_knapsack:
     k_df = working_df.copy()
     k_df["weight"]          = k_df["severity"].map(inspect_hrs).fillna(1).astype(int)
     k_df["domain_mult"]     = k_df["module"].map(DOMAIN_MULT).fillna(DEFAULT_MULT)
-    k_df["statutory_rate"]  = k_df["module"].apply(get_statutory_rate)
+    k_df["statutory_rate"]  = np.where(
+        k_df["severity"].isin(STAT_ELIGIBLE_SEVERITIES),
+        k_df["module"].apply(get_statutory_rate),
+        0.0,
+    )
     k_df["base_hrs"]        = k_df["severity"].map({
         "Critical": 16, "Major": 8, "Minor": 4, "Trivial": 1,
         "Blocker": 16, "High": 8, "Medium": 4, "Low": 1, "Unknown": 1,
     }).fillna(1)
 
     # Avoided cost = external failure − internal failure
-    # = base × rate × domain × (BOEHM_PRODUCTION − BOEHM_STAGING) × (1 + statutory)
     k_df["c_ext_base"]    = k_df["base_hrs"] * hourly_rate_k * k_df["domain_mult"] * BOEHM_PRODUCTION
     k_df["c_avoided"]     = (
         k_df["base_hrs"] * hourly_rate_k * k_df["domain_mult"]
-        * (BOEHM_PRODUCTION - BOEHM_STAGING)
-        * (1 + k_df["statutory_rate"])
+        * (BOEHM_PRODUCTION * (1 + k_df["statutory_rate"]) - BOEHM_STAGING)
     )
 
     weights_arr = k_df["weight"].values.astype(int)

@@ -85,7 +85,7 @@ def _load_sim_template():
 def render(df: pd.DataFrame):
     """
     Tab 4: Machine Learning Risk Predictor (Executive Corporate Intelligence Layout)
-    Powered by the trained Balanced Random Forest pipeline in models/risk_model.pkl.
+    Powered by the trained Weighted Random Forest pipeline in models/risk_model.pkl.
     """
     bundle = load_model_bundle()
     pipe = bundle.get("pipeline") if bundle else None

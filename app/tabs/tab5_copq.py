@@ -2,11 +2,21 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 
-# Boehm multipliers & defaults
+# Calibrated Agile SaaS Shift-Left Multipliers (1:4:15) & Severity-Weighted Escape Rates
+# Grounded in Boehm (1981) shift-left principle, calibrated to modern SaaS (Krasner, 2022; Tunkel & Herbold, 2022)
 BOEHM_PREVENTION = 1
-BOEHM_STAGING = 10
-BOEHM_PRODUCTION = 100
+BOEHM_STAGING = 4
+BOEHM_PRODUCTION = 15
 HOURLY_RATE = 500  # PHP per hour
+
+ESCAPE_RATE = {
+    "Critical": 0.20,
+    "Major": 0.10,
+    "Minor": 0.05,
+    "Trivial": 0.02,
+    "Unknown": 0.05,
+}
+STAT_ELIGIBLE_SEVERITIES = {"Critical", "Major"}
 
 DOMAIN_MULT = {
     "Payroll": 3.5,
@@ -148,17 +158,22 @@ def render(df: pd.DataFrame):
                         rate += STATUTORY_PENALTIES[p_key]["rate"]
                 return rate
 
-            # Compute live PAF metrics on bugs only (n=1,131 per manuscript Table 4.5)
+            # Compute live PAF metrics on bugs only (n=1,131) using 1:4:15 Agile SaaS baseline + escape rates
             paf_df = df[df["type"] == "Bug"].copy() if "type" in df.columns else df.copy()
             paf_df["base_hrs"] = paf_df["severity"].map(BASE_FIX_HRS).fillna(1)
-            paf_df["domain_mult"] = paf_df["module"].map(DOMAIN_MULT).fillna(DEFAULT_MULT)  # always use manuscript Table 3.3 values
-            paf_df["stat_rate"] = paf_df["module"].apply(get_ticket_statutory)
+            paf_df["domain_mult"] = paf_df["module"].map(DOMAIN_MULT).fillna(DEFAULT_MULT)
+            paf_df["esc_rate"] = paf_df["severity"].map(ESCAPE_RATE).fillna(0.05)
+            paf_df["stat_rate"] = np.where(
+                paf_df["severity"].isin(STAT_ELIGIBLE_SEVERITIES),
+                paf_df["module"].apply(get_ticket_statutory),
+                0.0,
+            )
 
-            # Prevention = H_i × R_eng × 1 (no domain multiplier per manuscript §3.5.3 & Table 4.5)
+            # Prevention = H_i × R_eng × 1
             c_prev = float((paf_df["base_hrs"] * HOURLY_RATE * BOEHM_PREVENTION).sum())
             c_appr = c_prev * 1.5
-            c_int = float((paf_df["base_hrs"] * HOURLY_RATE * paf_df["domain_mult"] * BOEHM_STAGING).sum())
-            c_ext_base = paf_df["base_hrs"] * HOURLY_RATE * paf_df["domain_mult"] * BOEHM_PRODUCTION
+            c_int = float((paf_df["base_hrs"] * HOURLY_RATE * paf_df["domain_mult"] * BOEHM_STAGING * (1 - paf_df["esc_rate"])).sum())
+            c_ext_base = paf_df["base_hrs"] * HOURLY_RATE * paf_df["domain_mult"] * BOEHM_PRODUCTION * paf_df["esc_rate"]
             c_ext = float((c_ext_base * (1 + paf_df["stat_rate"])).sum())
             c_stat_only = float((c_ext_base * paf_df["stat_rate"]).sum())
 
@@ -209,11 +224,16 @@ def render(df: pd.DataFrame):
             backlog_df = df[combined_mask].copy() if combined_mask.any() else df[bug_mask].copy()
 
             backlog_df["weight"] = backlog_df["severity"].map(BASE_FIX_HRS).fillna(1).astype(int)
-            backlog_df["domain_mult"] = backlog_df["module"].map(DOMAIN_MULT).fillna(DEFAULT_MULT)  # always use manuscript Table 3.3 values
-            backlog_df["stat_rate"] = backlog_df["module"].apply(get_ticket_statutory)
+            backlog_df["domain_mult"] = backlog_df["module"].map(DOMAIN_MULT).fillna(DEFAULT_MULT)
+            backlog_df["stat_rate"] = np.where(
+                backlog_df["severity"].isin(STAT_ELIGIBLE_SEVERITIES),
+                backlog_df["module"].apply(get_ticket_statutory),
+                0.0,
+            )
             backlog_df["base_hrs"] = backlog_df["severity"].map(BASE_FIX_HRS).fillna(1)
             backlog_df["avoided_val"] = (
-                backlog_df["base_hrs"] * HOURLY_RATE * backlog_df["domain_mult"] * (BOEHM_PRODUCTION - BOEHM_STAGING) * (1 + backlog_df["stat_rate"])
+                backlog_df["base_hrs"] * HOURLY_RATE * backlog_df["domain_mult"]
+                * (BOEHM_PRODUCTION * (1 + backlog_df["stat_rate"]) - BOEHM_STAGING)
             )
 
             weights = backlog_df["weight"].values.astype(int)
