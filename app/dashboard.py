@@ -446,7 +446,7 @@ elif selected_tab == "🤖 ML Risk Scores":
         score_df["module"] = score_df["module"].fillna("Unknown")
         score_df["priority"] = score_df["priority"].fillna("Medium")
 
-        threshold = bundle.get("threshold", 0.29)
+        threshold = bundle.get("threshold", 0.452)
         threshold_pct = round(threshold * 100, 1)
 
         if pipe is not None:
@@ -461,9 +461,9 @@ elif selected_tab == "🤖 ML Risk Scores":
         # ── Agroxa Mini-Stat Cards for Tab 4 ──
         high_risk_classified = len(score_df[score_df["risk_score"] >= threshold_pct])
         bundle_metrics = bundle.get("metrics", {})
-        cv_auc = bundle_metrics.get("cv_roc_auc", 0.982)
-        test_auc = bundle_metrics.get("test_roc_auc", 0.992)
-        recall_20 = bundle_metrics.get("recall_20_effort", 1.0)
+        cv_auc = bundle_metrics.get("cv_roc_auc", 0.9809)
+        test_auc = bundle_metrics.get("test_roc_auc", 0.9906)
+        recall_20 = bundle_metrics.get("recall_20_effort", 0.962)
 
         kpi4_c = st.columns(4)
         with kpi4_c[0]:

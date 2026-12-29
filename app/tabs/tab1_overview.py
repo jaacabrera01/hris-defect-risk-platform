@@ -72,10 +72,10 @@ def render(df: pd.DataFrame):
     maj_med = maj_series.median() if len(maj_series) > 0 else 4.7
 
     bundle = load_model_bundle()
-    thresh_pct = 29.0  # t* = 29.0% as documented in manuscript (OOF F2 calibration)
+    thresh_pct = 45.2  # t* = 45.2% as documented in manuscript (OOF F2 calibration)
     b_metrics = bundle.get("metrics", {}) if bundle else {}
     tuned_recall = b_metrics.get("tuned_recall", 0.962) * 100
-    recall_20 = 100.0  # Recall@20% Effort = 100.0% (26/26 Critical bugs) as documented in manuscript Table 4.3
+    recall_20 = 96.2  # Recall@20% Effort = 96.2% (25/26 Critical bugs) as documented in manuscript Table 4.3
 
     # 1. Superset Executive Summary Card Banner
     with st.container(border=True):

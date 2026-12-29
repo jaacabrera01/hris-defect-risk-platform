@@ -24,7 +24,7 @@ def render(df: pd.DataFrame):
     """
     bundle = load_model_bundle()
     pipe = bundle.get("pipeline") if bundle else None
-    threshold = 0.29  # t* = 29.0% as documented in manuscript (OOF F2 calibration)
+    threshold = 0.452  # t* = 45.2% as documented in manuscript (OOF F2 calibration)
     threshold_pct = round(threshold * 100, 1)
     elevated_floor = 0.10
 

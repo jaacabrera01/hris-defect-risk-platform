@@ -9,7 +9,7 @@ def render(df: pd.DataFrame):
     Dynamically reflects dataset counts and calibrated threshold from models/risk_model.pkl.
     """
     bundle = load_model_bundle()
-    threshold_pct = 29.0  # t* = 29.0% as documented in manuscript (OOF F2 calibration)
+    threshold_pct = 45.2  # t* = 45.2% as documented in manuscript (OOF F2 calibration)
     n_total = len(df)
     n_bugs = int((df["type"] == "Bug").sum()) if "type" in df.columns else n_total
     n_mods = int(df["module"].nunique()) if "module" in df.columns else 14

@@ -89,14 +89,14 @@ def render(df: pd.DataFrame):
     """
     bundle = load_model_bundle()
     pipe = bundle.get("pipeline") if bundle else None
-    threshold = 0.29  # t* = 29.0% as documented in manuscript (OOF F2 calibration)
+    threshold = 0.452  # t* = 45.2% as documented in manuscript (OOF F2 calibration)
     threshold_pct = round(threshold * 100, 1)
     metrics = bundle.get("metrics", {}) if bundle else {}
-    cv_auc = metrics.get("cv_roc_auc", 0.982)
-    test_auc = 0.9919   # Manuscript Table 4.3: stratified held-out test ROC-AUC (authoritative)
+    cv_auc = metrics.get("cv_roc_auc", 0.9809)
+    test_auc = 0.9906   # Manuscript Table 4.3: stratified held-out test ROC-AUC (authoritative)
     tuned_recall = metrics.get("tuned_recall", 0.962) * 100
-    recall_20 = 100.0   # Manuscript Table 4.3: Recall@20% Effort = 100.0% (26/26 Critical bugs)
-    necm_tuned = metrics.get("necm_tuned", 0.046)
+    recall_20 = 96.2    # Manuscript Table 4.3: Recall@20% Effort = 96.2% (25/26 Critical bugs)
+    necm_tuned = metrics.get("necm_tuned", 0.043)
 
     # Seed session state on first render only
     if "sim_module" not in st.session_state:
